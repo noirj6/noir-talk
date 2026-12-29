@@ -272,3 +272,13 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .talk-practice span { font-size:14px; font-weight:700; }
 .practice-speak { min-height:38px; padding:0 13px; border-radius:999px; border:1px solid rgba(255,255,255,.17); background:rgba(5,5,5,.4); color:var(--white); font-size:11px; font-weight:700; cursor:pointer; }
 .practice-speak:hover { border-color:var(--crimson); }
+
+.intro-title { margin: 8px 0 0; font: 800 clamp(26px, 5vw, 34px)/1.15 'Manrope', sans-serif; letter-spacing: -.03em; }
+.intro-copy { color:var(--muted); font-size:13px; line-height:1.6; margin:10px 0 20px; }
+.intro-words { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+.intro-word { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; min-height:76px; border:1px solid var(--line-soft); border-radius:14px; background:linear-gradient(135deg,rgba(255,255,255,.04),rgba(122,10,32,.08)); }
+.intro-word div { min-width:0; display:flex; flex-direction:column; gap:3px; }
+.intro-word strong { font-family:'Manrope',sans-serif; font-size:16px; overflow-wrap:anywhere; }
+.intro-word span { color:var(--muted); font-size:12px; }
+.intro-start { width:100%; margin-top:22px; }
+@media(max-width:560px){ .intro-words { grid-template-columns:1fr; } .intro-word { min-height:66px; } }

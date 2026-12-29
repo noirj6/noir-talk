@@ -252,10 +252,15 @@ function speak(text) {
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = SPEECH_CODES[currentCourse.code] || 'en-US';
+    const voices = speechSynthesis.getVoices();
+    if (voices.length && !voices.some((v) => v.lang.toLowerCase().startsWith(u.lang.split('-')[0].toLowerCase()))) {
+      toast(`A ${currentCourse.name} voice is not available on this device.`);
+      return;
+    }
     u.rate = 0.92;
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
-  } catch { /* speech not available */ }
+  } catch { toast('Speech is not available on this device.'); }
 }
 function shuffle(arr) {
   const a = [...arr];
@@ -459,7 +464,39 @@ function startLesson(lessonId) {
   $('#mainView').hidden = true;
   $('#lessonView').hidden = false;
   window.scrollTo({ top: 0 });
-  renderQuestion();
+  renderLessonIntro();
+}
+
+function renderLessonIntro() {
+  $('#lessonBar').style.width = '0%';
+  $('#lessonTrack').setAttribute('aria-valuenow', '0');
+  $('#lessonCount').textContent = `${lesson.questions.length} questions`;
+  $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title}`;
+  $('#questionArea').hidden = true;
+  $('#lessonFooter').hidden = true;
+  $('#lessonComplete').hidden = true;
+  $('#lessonIntro').hidden = false;
+  const list = $('#introWords');
+  list.innerHTML = '';
+  lesson.data.words.forEach(([phrase, translation]) => {
+    const row = document.createElement('div');
+    row.className = 'intro-word';
+    const text = document.createElement('div');
+    const original = document.createElement('strong');
+    original.textContent = phrase;
+    original.setAttribute('dir', 'auto');
+    const meaning = document.createElement('span');
+    meaning.textContent = translation;
+    text.append(original, meaning);
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'speaker-button';
+    button.setAttribute('aria-label', `Listen to ${phrase}`);
+    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.5 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>';
+    button.addEventListener('click', () => speak(phrase));
+    row.append(text, button);
+    list.appendChild(row);
+  });
 }
 
 function renderQuestion() {
@@ -471,6 +508,7 @@ function renderQuestion() {
   $('#lessonTrack').setAttribute('aria-valuenow', Math.round((lesson.index / total) * 100));
   $('#lessonCount').textContent = `${lesson.index + 1} / ${total}`;
   $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title}`;
+  $('#lessonIntro').hidden = true;
   $('#questionArea').hidden = false;
   $('#lessonComplete').hidden = true;
   $('#lessonFooter').hidden = false;
@@ -676,6 +714,7 @@ function leaveLesson() {
 
 /* ---------- Events ---------- */
 $('#continueBtn').addEventListener('click', () => startLesson(firstUnfinishedLessonId()));
+$('#introStart').addEventListener('click', renderQuestion);
 $('#checkBtn').addEventListener('click', checkAnswer);
 $('#feedbackNext').addEventListener('click', nextQuestion);
 $('#lessonClose').addEventListener('click', leaveLesson);
