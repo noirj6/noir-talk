@@ -1541,7 +1541,17 @@ $$('.goal-choice button').forEach((b) => {
   });
 });
 $('#resetBtn').addEventListener('click', () => {
-  if (!confirm('Reset all NOIR Talk progress on this device?')) return;
+  // Some in-app browsers block native confirm() dialogs; fall back to a
+  // two-tap arm so the reset button always does something visible.
+  const btn = $('#resetBtn');
+  if (btn && btn.dataset.armed !== '1') {
+    btn.dataset.armed = '1';
+    btn.textContent = 'Tap again to really reset';
+    toast('Reset armed — tap “Tap again to really reset” to clear progress on this device.');
+    setTimeout(() => { if (btn) { btn.dataset.armed = ''; btn.textContent = 'Reset progress'; } }, 4000);
+    return;
+  }
+  if (btn) { btn.dataset.armed = ''; btn.textContent = 'Reset progress'; }
   state = defaultState();
   setCourse(state.course);
   languageSelect.value = state.course;
