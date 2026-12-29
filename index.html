@@ -9,6 +9,7 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="noirtalk-noah.css">
 </head>
 <body data-view-name="learn">
   <!-- ============ ONBOARDING (first visit only) ============ -->
@@ -231,6 +232,7 @@
         <button class="icon-button" id="lessonClose" type="button" aria-label="Leave lesson">×</button>
         <div class="lesson-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lessonTrack"><i id="lessonBar"></i></div>
         <span class="lesson-count" id="lessonCount">1 / 10</span>
+        <button class="noah-lesson-btn" id="noahLessonBtn" type="button" aria-label="Ask Noah for a hint">Ask Noah</button>
       </div>
       <p class="lesson-meta" id="lessonMeta">Lesson</p>
 
@@ -335,5 +337,6 @@
   <script src="courses-frja.js"></script>
   <script src="courses-koarzh.js"></script>
   <script src="app.js"></script>
+  <script src="noirtalk-noah.js"></script>
 </body>
 </html>

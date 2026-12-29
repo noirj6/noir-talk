@@ -1,0 +1,233 @@
+/* NOIR Talk — Noah learning helper.
+   Dark graphite/silver only: no crimson, no red, restrained edges, little glow. */
+.noah-lesson-btn {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: rgba(255, 255, 255, .05);
+  color: #eef0f2;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.noah-lesson-btn:active { transform: translateY(1px) scale(.985); filter: brightness(1.2); }
+.noah-fab {
+  position: fixed;
+  right: 16px;
+  bottom: calc(84px + env(safe-area-inset-bottom));
+  z-index: 55;
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  padding: 10px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: linear-gradient(160deg, rgba(255, 255, 255, .10), rgba(255, 255, 255, .03)), #17191d;
+  color: #f4f5f7;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .01em;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
+.noah-fab[hidden] { display: none; }
+.noah-fab:active { transform: translateY(1px) scale(.985); filter: brightness(1.15); }
+
+.noah-wrap { position: fixed; inset: 0; z-index: 70; }
+.noah-wrap[hidden] { display: none; }
+.noah-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+}
+.noah-panel {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: min(560px, 100%);
+  max-height: min(78dvh, 640px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(255, 255, 255, .20);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: linear-gradient(170deg, rgba(255, 255, 255, .055), rgba(255, 255, 255, .015)), #141518;
+  color: #eef0f2;
+  box-shadow: 0 -10px 30px rgba(0, 0, 0, .45);
+  padding: 16px 16px calc(12px + env(safe-area-inset-bottom));
+}
+.noah-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, .12);
+}
+.noah-head h2 {
+  margin: 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: -.01em;
+  color: #ffffff;
+}
+.noah-sub {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: #b9bec6;
+}
+.noah-head-actions { display: inline-flex; gap: 8px; flex: none; }
+.noah-clear,
+.noah-close {
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: #101114;
+  color: #eef0f2;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  padding: 0 12px;
+}
+.noah-close { font-size: 22px; line-height: 1; padding: 0; }
+.noah-clear:active, .noah-close:active { transform: translateY(1px) scale(.985); filter: brightness(1.2); }
+
+.noah-log {
+  flex: 1;
+  min-height: 120px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  scroll-padding-top: 10px;
+  padding: 14px 2px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.noah-msg {
+  max-width: 92%;
+  padding: 11px 14px;
+  border-radius: 16px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.noah-bot {
+  align-self: stretch;
+  max-width: 100%;
+  background: transparent;
+  border: 0;
+  color: #eef0f2;
+  padding: 4px 2px;
+}
+.noah-user {
+  align-self: flex-end;
+  background: #26282d;
+  border: 1px solid rgba(255, 255, 255, .16);
+  color: #ffffff;
+  border-bottom-right-radius: 6px;
+}
+.noah-quiz {
+  align-self: flex-start;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 88%;
+}
+.noah-quiz-btn {
+  min-height: 48px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: #101114;
+  color: #eef0f2;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.noah-quiz-btn:active { transform: translateY(1px) scale(.99); filter: brightness(1.18); }
+.noah-quiz-btn:disabled { cursor: default; opacity: .85; }
+.noah-quiz-btn.is-right { border-color: rgba(255, 255, 255, .65); background: #33373f; color: #ffffff; }
+.noah-quiz-btn.is-wrong { border-color: rgba(255, 255, 255, .35); background: #1d1f24; color: #c9ced6; text-decoration: line-through; }
+
+.noah-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 0 12px;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+}
+.noah-chip {
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, .18);
+  background: #101114;
+  color: #eef0f2;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.noah-chip:active { transform: translateY(1px) scale(.985); filter: brightness(1.2); }
+
+.noah-form { display: flex; gap: 8px; align-items: stretch; }
+.noah-sr {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+.noah-input {
+  flex: 1;
+  min-width: 0;
+  min-height: 50px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .24);
+  background: rgba(0, 0, 0, .35);
+  color: #ffffff;
+  font-size: 16px;
+}
+.noah-input:focus { outline: none; border-color: rgba(255, 255, 255, .55); }
+.noah-input::placeholder { color: #9aa0a8; }
+.noah-send {
+  flex: 0 0 auto;
+  min-width: 76px;
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  background: #e8eaed;
+  color: #141518;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+}
+.noah-send:active { transform: translateY(1px) scale(.985); filter: brightness(1.1); }
+.noah-fine {
+  margin: 10px 2px 0;
+  text-align: center;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: #9aa0a8;
+}
+
+@media (max-width: 640px) {
+  .noah-fab { right: 12px; bottom: calc(80px + env(safe-area-inset-bottom)); }
+  .noah-panel { padding: 14px 12px calc(10px + env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
+  .noah-msg { font-size: 14px; }
+}
+@media (max-width: 360px) {
+  .noah-lesson-btn { padding: 8px 10px; font-size: 12px; }
+  .noah-chip { font-size: 12.5px; padding: 9px 12px; }
+  .noah-send { min-width: 68px; padding: 0 12px; }
+}
