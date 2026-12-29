@@ -160,7 +160,7 @@
         '<header class="noir-scene__header"><div><p class="noir-scene__eyebrow">NOIR TALK · ORIGINAL MICRO-SCENE</p><p class="noir-scene__disclaimer">Self-designed scene — not a real episode.</p></div><button type="button" class="noir-scene__close" data-action="close" aria-label="Close scene">×</button></header>' +
         '<div class="noir-scene__progress" aria-label="Scene progress"><span data-progress></span></div>' +
         '<main class="noir-scene__panel" data-scene-panel tabindex="-1"></main>' +
-        '<footer class="noir-scene__footer"><span data-counter aria-live="polite"></span><div class="noir-scene__controls"><button type="button" class="noir-scene__button" data-action="pause" data-pause aria-pressed="false">Pause</button><a class="noir-scene__link" href="https://timothynjeri078-stack.github.io/">Visit NOIR streaming home</a></div></footer>' +
+        '<footer class="noir-scene__footer"><span data-counter aria-live="polite"></span><div class="noir-scene__controls"><button type="button" class="noir-scene__button" data-action="pause" data-pause aria-pressed="false">Pause</button><a class="noir-scene__link" href="../">Visit NOIR streaming home</a></div></footer>' +
       '</div>';
     document.body.appendChild(root);
     state.root = root;

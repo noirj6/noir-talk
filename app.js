@@ -364,7 +364,7 @@ function speak(text, rate = 0.92, onend = null) {
   } catch { /* speech not available */ return false; }
 }
 function normText(s) {
-  return (s || '').toLowerCase().replace(/[¿?¡!.,;:]/g, '').replace(/\s+/g, ' ').trim();
+  return (s || '').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}]/gu, '').replace(/\s+/g, ' ').trim();
 }
 function shuffle(arr) {
   const a = [...arr];
@@ -542,8 +542,8 @@ function renderProgress() {
   const streak = currentStreak();
   $('#streakBig').textContent = streak;
   $('#streakNote').textContent = streak > 0
-    ? (state.activeDays[todayKey(0)] ? 'A session today counts. Two rest days per week are included.' : 'A short session counts. Two rest days per week are included.')
-    : 'Finish a lesson today to start your streak. Two rest days per week are included.';
+    ? 'Your recent learning days, including available rest days.'
+    : 'Your learning days will appear here.';
   const week = $('#weekRow');
   week.innerHTML = '';
   for (let i = 6; i >= 0; i--) {
@@ -747,6 +747,7 @@ function renderLessonIntro() {
 }
 
 function renderQuestion() {
+  $('#lessonIntro').hidden = true;
   if (lesson.showTip && lesson.index === 0 && lesson.data.tip) {
     lesson.showTip = false;
     $('#lessonBar').style.width = '0%';
@@ -934,7 +935,8 @@ function checkAnswer() {
     const meaning = q.kind === 'build' ? q.prompt : (q.promptLang === 'es' ? q.answer : q.prompt);
     window.NoirReview.recordMistake({ course: currentCourse, phrase: q.speakText, meaning });
   }
-  if (ok) {
+  lesson.lastOk = ok;
+  if (ok && !isRetry) {
     lesson.correct++;
     state.xp += XP_PER_CORRECT;
     const tk = todayKey(0);
@@ -957,7 +959,7 @@ function checkAnswer() {
   $('#checkBtn').hidden = true;
   $('#feedbackTitle').textContent = ok ? '✓ Correct — well done.' : '✗ Not quite.';
   $('#feedbackText').textContent = ok
-    ? (q.kind === 'build' ? `“${q.answerText}” — +${XP_PER_CORRECT} XP.` : q.kind === 'dictation' ? `You typed it right — +${XP_PER_CORRECT} XP. Now say it aloud once.` : `+${XP_PER_CORRECT} XP. Keep going.`)
+    ? (isRetry ? 'Nice recovery. Keep going.' : q.kind === 'build' ? `“${q.answerText}” — +${XP_PER_CORRECT} XP.` : q.kind === 'dictation' ? `You typed it right — +${XP_PER_CORRECT} XP. Now say it aloud once.` : `+${XP_PER_CORRECT} XP. Keep going.`)
     : (q.kind === 'build'
       ? `The sentence is: “${q.answerText}” (${q.prompt})`
       : q.kind === 'dictation'
@@ -986,8 +988,8 @@ function checkAnswer() {
         rec.maxAlternatives = 1;
         rec.onresult = (e) => {
           const heard = (e.results[0][0].transcript || '').trim();
-          const norm = (s) => s.toLowerCase().replace(/[^a-z0-9à-ÿ ]/gi, '').replace(/\s+/g, ' ').trim();
-          const match = norm(heard) === norm(q.speakText);
+          const normalizedHeard = normText(heard);
+          const match = !!normalizedHeard && normalizedHeard === normText(q.speakText);
           if (micOut) micOut.textContent = match
             ? `Heard: “${heard}” — that matches. Well spoken.`
             : `Heard: “${heard}”. Target: “${q.speakText}”. Listen once more and try again.`;
@@ -1067,10 +1069,7 @@ function finishLesson() {
   $('#lessonComplete').hidden = false;
   $('#completeStars').innerHTML = starsHtml(stars);
   $('#completeTitle').textContent = stars === 3 ? 'Perfect lesson.' : stars === 2 ? 'Lesson complete.' : 'Lesson finished.';
-  const mile = milestoneText(streak);
-  $('#completeCopy').textContent = (streak > 1
-    ? `${data.title} is done. ${streak}-day streak — keep the chain alive.`
-    : `${data.title} is done. Come back tomorrow to grow your streak.`) + (mile ? ` ${mile}` : '');
+  $('#completeCopy').textContent = `${data.title} is complete. Return whenever you like.`;
   $('#completeXp').textContent = `+${lesson.correct * XP_PER_CORRECT} XP`;
   $('#completeAccuracy').textContent = `${lesson.correct} of ${lesson.total} correct first try`;
   const idx = ALL_LESSONS.findIndex((l) => l.id === data.id);
