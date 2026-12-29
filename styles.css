@@ -587,6 +587,11 @@ body.is-in-lesson .intro-start { flex: none; width: 100%; margin-top: 14px; min-
   body.is-in-lesson .speak-actions .button { width: auto; flex: 1 1 0; min-height: 48px; font-size: 13px; padding: 0 8px; }
   body.is-in-lesson .speak-result { margin-top: 8px; font-size: 13px; min-height: 18px; }
   body.is-in-lesson .speak-note { font-size: 11px; }
+  /* Very short phones: the pinned Check bar must never cover the speak
+     buttons. Keep enough scroll room and scroll the speak area clear. */
+  body.is-in-lesson #questionArea { padding-bottom: 230px; }
+  body.is-in-lesson .speak-actions .button { min-height: 52px; font-size: 12px; }
+  body.is-in-lesson .speak-area { scroll-margin-bottom: 120px; }
 }
 
 /* Provider choice at the top of signup/login (Apple/iCloud vs Google/E-Mail) */
@@ -607,3 +612,7 @@ body.is-in-lesson #lessonView.feedback-open #questionArea { padding-bottom: 360p
   transform: translateY(1px) scale(.985);
   filter: brightness(1.18);
 }
+
+/* Brand is a real button (goes to the Learn/path view) — keep the logo look */
+button.brand { appearance: none; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+button.brand:focus-visible { outline: 2px solid var(--crimson, #b90e2e); outline-offset: 3px; border-radius: 6px; }
