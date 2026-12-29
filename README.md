@@ -1,4 +1,4 @@
-# NOIR Learn
+# NOIR Talk
 
 The second house in the NOIR family: a standalone, static language-learning app.
 

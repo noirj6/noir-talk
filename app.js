@@ -1,9 +1,9 @@
 'use strict';
-/* NOIR Learn — house two of the NOIR family.
+/* NOIR Talk — house two of the NOIR family.
    Short Spanish lessons: vocabulary, translation and sentence building.
    Progress is stored locally in this browser only (localStorage). */
 
-const STORAGE_KEY = 'noir-learn-v1';
+const STORAGE_KEY = 'noir-talk-v1';
 const XP_PER_CORRECT = 10;
 const LEVELS = [
   { xp: 0, rank: 'Newcomer' },
@@ -689,7 +689,7 @@ $$('.goal-choice button').forEach((b) => {
   });
 });
 $('#resetBtn').addEventListener('click', () => {
-  if (!confirm('Reset all NOIR Learn progress on this device?')) return;
+  if (!confirm('Reset all NOIR Talk progress on this device?')) return;
   state = defaultState();
   setCourse(state.course);
   languageSelect.value = state.course;
