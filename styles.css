@@ -394,3 +394,12 @@ body.show-practice .hero { display: grid; }
 body.show-practice .practice-modes { display: grid; }
 body.show-practice .learn-more { order: 4; }
 .unit:first-child { margin-top: 26px; }
+
+/* NOIR family footer: clean relative links to the other houses */
+.family-nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+.family-nav .footer-link { margin-left: 0; padding: 8px 12px; border: 1px solid var(--line-soft); border-radius: 999px; }
+.family-nav .footer-link:hover { border-color: rgba(185, 14, 46, .45); }
+.family-nav .footer-link.is-current { color: var(--white); border-color: rgba(185, 14, 46, .5); background: linear-gradient(145deg, rgba(185, 14, 46, .22), rgba(55, 4, 14, .16)); cursor: default; }
+@media (max-width: 640px) {
+  .family-nav { margin-left: 0; width: 100%; }
+}
