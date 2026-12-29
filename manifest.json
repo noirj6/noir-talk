@@ -1,0 +1,10 @@
+{
+  "name": "NOIR Talk",
+  "short_name": "NOIR Talk",
+  "description": "Learn languages step by step. Short lessons, real progress.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#070708",
+  "theme_color": "#070708",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

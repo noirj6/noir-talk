@@ -6,6 +6,8 @@
   <meta name="theme-color" content="#050505">
   <meta name="description" content="NOIR Talk — short language lessons, vocabulary and sentences. The second house in the NOIR family.">
   <title>NOIR Talk — Languages, step by step</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
@@ -59,6 +61,7 @@
               <div><strong id="recalledSentences">0</strong><span>phrases recalled<br>(self-confirmed)</span></div>
               <div><strong id="learnedDays">0</strong><span>days learned<br>in total</span></div>
             </div>
+            <p class="today-level-line"><span id="todayLevel">Level 1</span> · <span id="todayRank">Newcomer</span> · <span id="todayStreak">0 days</span> streak</p>
           </aside>
         </div>
         <section class="practice-modes" aria-label="Other ways to practice">
@@ -113,7 +116,7 @@
           <article class="glass panel">
             <p class="section-kicker">Streak</p>
             <h3 class="panel-big"><span id="streakBig">0</span> <span class="panel-big-unit">days</span></h3>
-            <p class="panel-note" id="streakNote">Finish a lesson today to start your streak.</p>
+            <p class="panel-note" id="streakNote">Finish a lesson today to start your streak.</p><p class="panel-note" id="freezeNote">Streak protection: one missed day per week is covered automatically — no pressure, just keep going.</p>
             <div class="week-row" id="weekRow" aria-label="Last seven days"></div>
           </article>
 
@@ -136,6 +139,7 @@
               <div><span>Words studied</span><strong id="ovWords">0</strong></div>
               <div><span>Answer accuracy</span><strong id="ovAccuracy">—</strong></div>
               <div><span>Best streak</span><strong id="ovBestStreak">0 days</strong></div>
+              <div><span>Words to review</span><strong id="ovReview">0</strong></div>
             </div>
           </article>
         </div>
@@ -189,6 +193,12 @@
           <div class="build-pool" id="buildPool" role="group" aria-label="Word tiles"></div>
           <p class="build-hint" id="buildHint"></p>
         </div>
+
+        <div id="dictationArea" hidden>
+          <label class="dictation-label" for="dictationInput">Type what you hear</label>
+          <input id="dictationInput" class="dictation-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Listen first, then type…">
+          <p class="build-hint">Hear it → type it → check → hear it again and say it aloud.</p>
+        </div>
       </div>
 
       <div id="lessonComplete" hidden>
@@ -208,7 +218,8 @@
           <div>
             <strong id="feedbackTitle"></strong>
             <p id="feedbackText"></p>
-            <div class="talk-practice"><span id="practicePhrase" dir="auto"></span><button type="button" id="practiceSpeak" class="practice-speak">Listen &amp; say it aloud</button></div>
+            <div class="talk-practice"><span id="practicePhrase" dir="auto"></span><button type="button" id="practiceSpeak" class="practice-speak">Listen &amp; say it aloud</button><button type="button" id="practiceMic" class="practice-speak">🎙 Say it (Beta)</button><button type="button" id="practiceShadow" class="practice-speak">Shadow ×3 · Beta</button></div>
+            <p id="practiceResult" class="practice-result" aria-live="polite"></p>
           </div>
           <button class="button button--primary" id="feedbackNext" type="button">Continue</button>
         </div>
