@@ -42,7 +42,7 @@
           <p class="onboard-error" id="passwordError" role="alert" hidden>Please enter a made-up demo password.</p>
         </div>
         <button class="button button--primary onboard-cta" id="onboardContinue" type="button">Continue</button>
-        <p class="onboard-fine">No real account is connected. Your demo password is not sent or saved. Your email and progress stay in this browser.</p>
+        <p class="onboard-fine">No real account is connected. Your demo password and email are not sent or saved. Only your learning progress stays in this browser.</p>
       </div>
 
       <div class="onboard-step" data-step="code" hidden>
@@ -73,6 +73,7 @@
           <button type="button" class="onboard-option" data-value="brain" role="radio" aria-checked="false">🧠 Just for fun</button>
         </div>
         <button class="button button--primary onboard-cta" id="whyContinue" type="button" disabled>Continue</button>
+        <button class="button button--ghost onboard-cta" id="whySkip" type="button">Not now</button>
       </div>
 
       <div class="onboard-step" data-step="heard" hidden>
@@ -87,6 +88,7 @@
           <button type="button" class="onboard-option" data-value="search" role="radio" aria-checked="false">🔎 Search online</button>
         </div>
         <button class="button button--primary onboard-cta" id="heardContinue" type="button" disabled>Continue</button>
+        <button class="button button--ghost onboard-cta" id="heardSkip" type="button">Not now</button>
       </div>
 
       <div class="onboard-step" data-step="language" hidden>

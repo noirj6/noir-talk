@@ -244,7 +244,7 @@ function todayKey(offsetDays = 0) {
 function defaultState() {
   return {
     course: 'es',
-    profile: null, // { method:'email'|'apple', email, why, heard, at } after first sign-in
+    profile: null, // { method, why, heard, at }; email/password are never stored
     showPronunciation: true,
     startedAt: todayKey(),
     spokenSeconds: 0,
@@ -278,7 +278,16 @@ let state = loadState();
 if (!state.startedAt) state.startedAt = todayKey();
 setCourse(state.course);
 function saveState() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* private mode */ }
+  try {
+    // Learning progress may stay on this device, but a sign-in email must
+    // never be written as a stored credential.
+    const stored = { ...state };
+    if (stored.profile) {
+      const { email: _email, password: _password, ...profile } = stored.profile;
+      stored.profile = profile;
+    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+  } catch { /* private mode */ }
 }
 
 /* ---------- Progress helpers ---------- */
@@ -1203,10 +1212,11 @@ renderPath();
 renderWords();
 renderProgress();
 
-/* First-visit demo: no account authentication. The demo password is never
-   saved or sent. The confirmation code is generated and checked locally. */
+/* First-visit demo: no account authentication. The entered email is only
+   validated in memory, then discarded; the demo password is never saved or
+   sent. The confirmation code is generated and checked locally. */
 const ONBOARD_STEPS = ['account', 'code', 'why', 'heard', 'language', 'done'];
-let onboardDraft = { method: 'apple', email: '', code: '', why: null, heard: null, course: null };
+let onboardDraft = { method: 'apple', code: '', why: null, heard: null, course: null };
 function onboardNewCode() {
   let code;
   do { code = String(Math.floor(100000 + Math.random() * 900000)); } while (code === onboardDraft.code);
@@ -1230,7 +1240,6 @@ function onboardShow(step) {
 function onboardFinish() {
   state.profile = {
     method: onboardDraft.method,
-    email: onboardDraft.email || '',
     why: onboardDraft.why,
     heard: onboardDraft.heard,
     at: todayKey(),
@@ -1321,7 +1330,8 @@ function initOnboarding() {
       return;
     }
     if (passwordError) passwordError.hidden = true;
-    onboardDraft.email = value;
+    // The validated email is deliberately not retained in the draft or state.
+    input.value = '';
     password.value = '';
     onboardNewCode();
     onboardShow('code');
@@ -1358,12 +1368,14 @@ function initOnboarding() {
     if (btn) btn.disabled = false;
   });
   $('#whyContinue')?.addEventListener('click', () => onboardShow('heard'));
+  $('#whySkip')?.addEventListener('click', () => { onboardDraft.why = 'skip'; onboardShow('heard'); });
   onboardPick(document.querySelector('#onboarding .onboard-step[data-step="heard"] .onboard-options'), (v) => {
     onboardDraft.heard = v;
     const btn = $('#heardContinue');
     if (btn) btn.disabled = false;
   });
   $('#heardContinue')?.addEventListener('click', () => onboardShow('language'));
+  $('#heardSkip')?.addEventListener('click', () => { onboardDraft.heard = 'skip'; onboardShow('language'); });
   onboardPick(langWrap, (v) => {
     onboardDraft.course = v;
     const btn = $('#languageContinue');
