@@ -612,6 +612,8 @@ function checkAnswer() {
     : (q.kind === 'build'
       ? `The sentence is: “${q.answerText}” (${q.prompt})`
       : `The correct answer is: “${q.answer}”.`);
+  $('#practicePhrase').textContent = q.speakText;
+  $('#practiceSpeak').onclick = () => speak(q.speakText);
   $('#feedbackNext').focus();
 }
 
