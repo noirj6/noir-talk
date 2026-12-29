@@ -1408,7 +1408,25 @@ function checkAnswer() {
   // and nothing is covered.
   $('#lessonView').classList.add('feedback-open');
   const speakAreaEl = $('#speakArea');
-  if (speakAreaEl) speakAreaEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  if (speakAreaEl) {
+    // On very short phones the pinned feedback card is tall; scrolling the
+    // speak area to the very top can still leave its buttons under the
+    // card. Scroll so the LAST speak button ends above the feedback card.
+    requestAnimationFrame(() => {
+      const fbCard = $('#feedback');
+      const cardTop = fbCard ? fbCard.getBoundingClientRect().top : window.innerHeight;
+      const areaRect = speakAreaEl.getBoundingClientRect();
+      const buttons = speakAreaEl.querySelectorAll('.speak-actions .button');
+      const lastBtn = buttons[buttons.length - 1];
+      if (lastBtn) {
+        const overflow = lastBtn.getBoundingClientRect().bottom - cardTop + 12;
+        if (overflow > 0) window.scrollBy({ top: overflow, behavior: 'smooth' });
+        else if (areaRect.top < 8) speakAreaEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      } else {
+        speakAreaEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+      }
+    });
+  }
   fbNext.focus({ preventScroll: true });
 }
 
