@@ -277,7 +277,19 @@ function loadState() {
   } catch { return defaultState(); }
 }
 function normalizeEmail(v) { return String(v || '').trim().toLowerCase(); }
-function validEmail(v) { return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizeEmail(v)); }
+const RESERVED_EMAIL_ENDINGS = ['invalid', 'test', 'local', 'example', 'localhost', 'onion', 'internal', 'home', 'lan', 'corp'];
+function validEmail(v) {
+  const email = normalizeEmail(v);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return false;
+  const domain = email.split('@')[1] || '';
+  const labels = domain.split('.').filter(Boolean);
+  if (labels.length < 2) return false;
+  const tld = labels[labels.length - 1];
+  if (!/^[a-z]{2,}$/.test(tld)) return false;
+  if (RESERVED_EMAIL_ENDINGS.includes(tld)) return false;
+  if (domain.endsWith('.example') || domain === 'localhost' || domain.endsWith('.localhost')) return false;
+  return true;
+}
 async function hashPassword(email, password) {
   const salt = `noir-talk:${normalizeEmail(email)}`;
   const data = new TextEncoder().encode(`${salt}\n${password}`);
@@ -829,6 +841,10 @@ function renderLessonIntro() {
   });
 }
 
+function setAnswerHint(text) {
+  const el = $('#answerHint');
+  if (el) el.textContent = text || '';
+}
 function renderQuestion() {
   $('#lessonIntro').hidden = true;
   if (lesson.showTip && lesson.index === 0 && lesson.data.tip) {
@@ -891,7 +907,9 @@ function renderQuestion() {
     const din = $('#dictationInput');
     din.value = '';
     din.disabled = false;
-    din.addEventListener('input', () => { check.disabled = din.value.trim().length === 0; });
+    din.addEventListener('input', () => { check.disabled = din.value.trim().length === 0; setAnswerHint(din.value.trim() ? 'Now tap Check answer.' : 'Listen first, then type what you hear.'); });
+    setAnswerHint('Listen first, then type what you hear.');
+    setTimeout(() => speak(q.speakText), 450);
     setTimeout(() => { try { din.focus({ preventScroll: true }); } catch { /* noop */ } }, 60);
   } else if (q.kind === 'choice' || q.kind === 'listen') {
     if (q.kind === 'listen') {
@@ -907,6 +925,8 @@ function renderQuestion() {
     speakBtn.hidden = false;
     if (q.kind === 'listen' || q.kind === 'dictation') { speakBtn.textContent = '▶ Play'; } else { speakBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.5 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>'; }
     speakBtn.onclick = () => speak(q.speakText);
+    setAnswerHint(q.kind === 'listen' ? 'Tap play, listen, choose an answer, then tap Check answer.' : 'Tap an answer, then tap Check answer.');
+    if (q.kind === 'listen') setTimeout(() => speak(q.speakText), 450);
     $('#choiceList').hidden = false;
     $('#buildArea').hidden = true;
     $('#dictationArea').hidden = true;
@@ -927,6 +947,7 @@ function renderQuestion() {
         btn.classList.add('is-selected');
         btn.setAttribute('aria-pressed', 'true');
         check.disabled = false;
+        setAnswerHint('Selected: ' + c + ' — now tap Check answer.');
       });
       list.appendChild(btn);
     });
@@ -938,6 +959,17 @@ function renderQuestion() {
     $('#dictationArea').hidden = true;
     $('#buildArea').hidden = false;
     $('#buildHint').textContent = 'Tap the tiles in the right order.';
+    const clearBtn = $('#buildClear');
+    if (clearBtn && !clearBtn.dataset.wired) {
+      clearBtn.dataset.wired = '1';
+      clearBtn.addEventListener('click', () => {
+        if (!lesson || lesson.answered) return;
+        lesson.poolState.forEach((t) => { t.used = false; });
+        lesson.built = [];
+        drawBuild();
+      });
+    }
+    setAnswerHint('Tap the tiles in the right order, then tap Check answer.');
     renderBuild(q);
   }
 }
@@ -987,6 +1019,10 @@ function drawBuild() {
     el.classList.toggle('is-used', !!tile?.used);
   });
   $('#checkBtn').disabled = lesson.built.length === 0;
+  const nPlaced = lesson.built.length;
+  const bhEl = $('#buildHint');
+  if (bhEl) bhEl.textContent = nPlaced === 0 ? 'Tap the tiles in the right order. Tap a placed word to remove it.' : nPlaced + (nPlaced === 1 ? ' word' : ' words') + ' placed — tap a placed word to take it back.';
+  setAnswerHint(nPlaced === 0 ? 'Tap the tiles in the right order, then tap Check answer.' : 'Now tap Check answer — or tap a placed word to take it back.');
 }
 
 function checkAnswer() {
@@ -1304,44 +1340,35 @@ renderProgress();
    only a SHA-256 hash (email as salt) is stored locally. For Apple/iCloud
    only the email is checked locally; no Apple password is ever asked. */
 const ONBOARD_STEPS = ['account', 'why', 'heard', 'language', 'done'];
-let onboardDraft = { method: 'apple', email: '', why: null, heard: null, course: null };
+let onboardDraft = { method: 'google', mode: 'signup', email: '', why: null, heard: null, course: null };
 let onboardBusy = false;
 function setOnboardBusy(busy, label) {
   onboardBusy = busy;
   const btn = $('#onboardContinue');
   if (!btn) return;
-  btn.disabled = busy || !onboardCanContinue();
-  btn.textContent = busy ? (label || 'Checking…') : 'Continue';
+  btn.disabled = busy;
+  const signup = onboardDraft.mode === 'signup';
+  btn.textContent = busy ? (label || 'Checking…') : (signup ? 'Create account' : 'Log in');
   btn.setAttribute('aria-busy', String(busy));
 }
-function onboardCanContinue() {
-  const emailEl = $(onboardDraft.method === 'apple' ? '#onboardApple' : '#onboardEmail');
-  if (!validEmail(emailEl?.value || '')) return false;
-  if (onboardDraft.method === 'apple') return true;
-  const pw = $('#onboardPassword')?.value || '';
-  const confirm = $('#onboardPasswordConfirm')?.value || '';
-  const accounts = loadAccounts();
-  const existing = accounts[normalizeEmail(emailEl.value)];
-  if (existing) return pw.length >= 8;
-  return pw.length >= 8 && confirm.length >= 8;
-}
-function refreshOnboardContinue() {
-  const btn = $('#onboardContinue');
-  if (btn && !onboardBusy) btn.disabled = !onboardCanContinue();
-}
-function refreshAccountMode() {
-  const isGoogle = onboardDraft.method === 'google';
-  const emailEl = $(isGoogle ? '#onboardEmail' : '#onboardApple');
-  const email = normalizeEmail(emailEl?.value || '');
-  const accounts = loadAccounts();
-  const existing = isGoogle && !!accounts[email];
-  const confirmBlock = $('#confirmBlock');
-  if (confirmBlock) confirmBlock.hidden = !isGoogle || existing;
-  const pwLabel = document.querySelector('#passwordBlock .onboard-password-label');
-  if (pwLabel && isGoogle) pwLabel.textContent = existing ? 'Password' : 'Password (at least 8 characters)';
-  const accountError = $('#accountError');
-  if (accountError) accountError.hidden = true;
-  refreshOnboardContinue();
+function setAuthMode(mode) {
+  onboardDraft.mode = mode;
+  const signup = mode === 'signup';
+  const title = $('#authTitle');
+  if (title) title.textContent = signup ? 'Create your account' : 'Welcome back';
+  const copy = $('#authCopy');
+  if (copy) copy.textContent = signup
+    ? 'Create an account with your e-mail and a password. Your progress is saved on this device.'
+    : 'Log in with the e-mail and password you created on this device.';
+  const confirmBlock = $('#passwordConfirmBlock');
+  if (confirmBlock) confirmBlock.hidden = !signup;
+  const su = $('#modeSignup');
+  const li = $('#modeLogin');
+  if (su) { su.classList.toggle('is-selected', signup); su.setAttribute('aria-checked', String(signup)); }
+  if (li) { li.classList.toggle('is-selected', !signup); li.setAttribute('aria-checked', String(!signup)); }
+  const err = $('#authError');
+  if (err) err.hidden = true;
+  setOnboardBusy(false);
 }
 function onboardShow(step) {
   ONBOARD_STEPS.forEach((s) => {
@@ -1392,7 +1419,17 @@ function onboardPick(container, onPick) {
 }
 function initOnboarding() {
   const root = $('#onboarding');
-  if (!root || state.profile) return;
+  if (!root) return;
+  const sessionEmail = localStorage.getItem(SESSION_KEY);
+  if (sessionEmail && loadAccounts()[sessionEmail]) {
+    activateAccountState(sessionEmail, 'google');
+    return;
+  }
+  if (sessionEmail) return;
+  if (state.profile && state.profile.email) {
+    const known = loadAccounts()[normalizeEmail(state.profile.email)];
+    if (!known) return;
+  }
   root.hidden = false;
   document.body.classList.add('is-onboarding');
   // Language options (all six courses).
@@ -1409,26 +1446,8 @@ function initOnboarding() {
       langWrap.appendChild(b);
     });
   }
-  const setMethod = (method) => {
-    onboardDraft.method = method;
-    document.querySelectorAll('.onboard-signin').forEach((b) => {
-      const active = b.dataset.method === method;
-      b.classList.toggle('is-selected', active);
-      b.setAttribute('aria-checked', String(active));
-    });
-    const appleBlock = $('#appleBlock');
-    const googleBlock = $('#googleBlock');
-    const passwordBlock = $('#passwordBlock');
-    if (appleBlock) appleBlock.hidden = method !== 'apple';
-    if (googleBlock) googleBlock.hidden = method !== 'google';
-    if (passwordBlock) passwordBlock.hidden = method !== 'google';
-    if (method === 'apple') $('#onboardPassword').value = '';
-    refreshAccountMode();
-  };
-  document.querySelectorAll('.onboard-signin').forEach((btn) => {
-    btn.addEventListener('click', () => setMethod(btn.dataset.method));
-  });
-  setMethod('apple');
+  $('#modeSignup')?.addEventListener('click', () => setAuthMode('signup'));
+  $('#modeLogin')?.addEventListener('click', () => setAuthMode('login'));
   const wirePasswordToggle = (inputId, buttonId) => {
     const input = $(inputId);
     const btn = $(buttonId);
@@ -1444,103 +1463,89 @@ function initOnboarding() {
   };
   wirePasswordToggle('#onboardPassword', '#passwordToggle');
   wirePasswordToggle('#onboardPasswordConfirm', '#passwordConfirmToggle');
-  ['#onboardApple', '#onboardEmail', '#onboardPassword', '#onboardPasswordConfirm'].forEach((sel) => {
+  ['#onboardEmail', '#onboardPassword', '#onboardPasswordConfirm'].forEach((sel) => {
     const el = $(sel);
     if (!el) return;
     el.addEventListener('input', () => {
-      const emailError = $('#emailError');
-      const appleError = $('#appleError');
-      const passwordError = $('#passwordError');
-      const confirmError = $('#confirmError');
-      const accountError = $('#accountError');
-      if (emailError) emailError.hidden = true;
-      if (appleError) appleError.hidden = true;
-      if (passwordError) passwordError.hidden = true;
-      if (confirmError) confirmError.hidden = true;
-      if (accountError) accountError.hidden = true;
-      refreshAccountMode();
+      ['#emailError', '#passwordError', '#passwordConfirmError', '#authError'].forEach((id) => {
+        const e2 = $(id); if (e2) e2.hidden = true;
+      });
     });
   });
   const continueDemo = async () => {
     if (onboardBusy) return;
-    const apple = onboardDraft.method === 'apple';
-    const input = $(apple ? '#onboardApple' : '#onboardEmail');
-    const err = $(apple ? '#appleError' : '#emailError');
-    const value = (input?.value || '').trim();
-    const email = normalizeEmail(value);
+    const signup = onboardDraft.mode === 'signup';
+    const emailInput = $('#onboardEmail');
+    const password = $('#onboardPassword');
+    const confirmInput = $('#onboardPasswordConfirm');
+    const emailError = $('#emailError');
+    const passwordError = $('#passwordError');
+    const confirmError = $('#passwordConfirmError');
+    const authError = $('#authError');
+    const showAuthError = (msg, focusEl) => {
+      if (authError) { authError.textContent = msg; authError.hidden = false; }
+      focusEl?.focus({ preventScroll: true });
+    };
+    if (emailError) emailError.hidden = true;
+    if (passwordError) passwordError.hidden = true;
+    if (confirmError) confirmError.hidden = true;
+    const email = normalizeEmail(emailInput?.value || '');
     if (!validEmail(email)) {
-      if (err) err.hidden = false;
-      input?.focus();
+      if (emailError) emailError.hidden = false;
+      emailInput?.focus({ preventScroll: true });
       return;
     }
-    if (err) err.hidden = true;
+    const pw = password?.value || '';
+    if (pw.length < 8) {
+      if (passwordError) passwordError.hidden = false;
+      password?.focus({ preventScroll: true });
+      return;
+    }
+    if (signup && (confirmInput?.value || '') !== pw) {
+      if (confirmError) confirmError.hidden = false;
+      confirmInput?.focus({ preventScroll: true });
+      return;
+    }
     setOnboardBusy(true, 'Checking…');
-    await new Promise((r) => setTimeout(r, 450));
-    const password = $('#onboardPassword');
-    const passwordError = $('#passwordError');
-    const confirmInput = $('#onboardPasswordConfirm');
-    const confirmError = $('#confirmError');
-    const accountError = $('#accountError');
     try {
-      if (apple) {
-        onboardDraft.email = email;
-        const accounts = loadAccounts();
-        accounts[email] = { ...(accounts[email] || {}), method: 'apple', email, updatedAt: todayKey() };
-        saveAccounts(accounts);
-        activateAccountState(email, 'apple');
-        $('#onboardPassword').value = '';
-        const confirmEl = $('#onboardPasswordConfirm');
-        if (confirmEl) confirmEl.value = '';
-        setOnboardBusy(false);
-        onboardShow('why');
-        return;
-      }
-      const pw = password?.value || '';
-      if (pw.length < 8) {
-        if (passwordError) passwordError.hidden = false;
-        setOnboardBusy(false);
-        password?.focus();
-        return;
-      }
-      if (passwordError) passwordError.hidden = true;
+      const hash = await hashPassword(email, pw);
       const accounts = loadAccounts();
       const existing = accounts[email];
-      const hash = await hashPassword(email, pw);
-      if (existing) {
-        if (existing.hash !== hash) {
-          if (accountError) { accountError.textContent = 'This email and password do not match on this device. Check the password or use a different email.'; accountError.hidden = false; }
+      if (signup) {
+        if (existing) {
           setOnboardBusy(false);
-          password?.focus();
+          showAuthError('This e-mail already has an account on this device. Switch to “Log in”.', password);
           return;
         }
-        if (accountError) accountError.hidden = true;
+        accounts[email] = { method: 'google', email, hash, createdAt: todayKey() };
+        saveAccounts(accounts);
         onboardDraft.email = email;
         activateAccountState(email, 'google');
-        password.value = '';
+        if (password) password.value = '';
         if (confirmInput) confirmInput.value = '';
         setOnboardBusy(false);
         onboardShow('why');
-        return;
-      }
-      const confirmPw = confirmInput?.value || '';
-      if (confirmPw !== pw) {
-        if (confirmError) confirmError.hidden = false;
+      } else {
+        if (!existing) {
+          setOnboardBusy(false);
+          showAuthError('No account with this e-mail on this device yet. Create one first.', emailInput);
+          return;
+        }
+        if (existing.hash !== hash) {
+          setOnboardBusy(false);
+          showAuthError('Wrong password for this e-mail. Try again.', password);
+          return;
+        }
+        onboardDraft.email = email;
+        activateAccountState(email, 'google');
+        if (password) password.value = '';
         setOnboardBusy(false);
-        confirmInput?.focus();
-        return;
+        if (state.profile && state.profile.why) onboardFinish();
+        else onboardShow('why');
       }
-      if (confirmError) confirmError.hidden = true;
-      accounts[email] = { method: 'google', email, hash, createdAt: todayKey() };
-      saveAccounts(accounts);
-      onboardDraft.email = email;
-      activateAccountState(email, 'google');
-      password.value = '';
-      if (confirmInput) confirmInput.value = '';
-      setOnboardBusy(false);
-      onboardShow('why');
     } catch {
-      if (accountError) { accountError.textContent = 'Checking did not work on this device. Please try again.'; accountError.hidden = false; }
       setOnboardBusy(false);
+      showAuthError('Something went wrong. Please try again.', password);
     }
   };
   $('#onboardContinue')?.addEventListener('click', continueDemo);
@@ -1575,6 +1580,7 @@ function initOnboarding() {
     document.body.classList.remove('is-onboarding');
     showView('learn');
   });
+  setAuthMode('signup');
   onboardShow('account');
 }
 initOnboarding();

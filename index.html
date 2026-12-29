@@ -19,44 +19,33 @@
 
       <div class="onboard-step" data-step="account">
         <p class="onboard-eyebrow">House two · The NOIR family</p>
-        <h1>Learn a language,<br><em>step by step.</em></h1>
-        <p class="onboard-copy">Create your local account or sign in. Your progress is saved only in this browser.</p>
-        <div class="onboard-signin-options" role="radiogroup" aria-label="How do you want to sign in?">
-          <button type="button" class="onboard-signin is-selected" data-method="apple" role="radio" aria-checked="true"><span class="onboard-signin-icon" aria-hidden="true">A</span><span class="onboard-signin-text"><strong>Apple / iCloud</strong><small>With your iCloud email — saved only on this device</small></span></button>
-          <button type="button" class="onboard-signin" data-method="google" role="radio" aria-checked="false"><span class="onboard-signin-icon" aria-hidden="true">G</span><span class="onboard-signin-text"><strong>Google / Email</strong><small>With an email and a password you choose here</small></span></button>
+        <h1 id="authTitle">Create your account</h1>
+        <p class="onboard-copy" id="authCopy">Create an account with your e-mail and a password. Your progress is saved on this device.</p>
+        <div class="onboard-signin-options" role="radiogroup" aria-label="Log in or create an account">
+          <button type="button" class="onboard-signin is-selected" id="modeSignup" role="radio" aria-checked="true"><span class="onboard-signin-text"><strong>Create account</strong><small>New here? Start with e-mail and password.</small></span></button>
+          <button type="button" class="onboard-signin" id="modeLogin" role="radio" aria-checked="false"><span class="onboard-signin-text"><strong>Log in</strong><small>Already have an account on this device.</small></span></button>
         </div>
-        <div id="appleBlock">
-          <label class="onboard-label" for="onboardApple">Apple ID / iCloud email</label>
-          <input class="onboard-input" id="onboardApple" type="email" autocomplete="email" inputmode="email" placeholder="you@icloud.com">
-          <p class="onboard-error" id="appleError" role="alert" hidden>Please enter a valid email address.</p>
-          <p class="onboard-safety">No real Apple account is connected. This stays only on this device — never enter your real Apple or iCloud password here.</p>
+        <label class="onboard-label" for="onboardEmail">E-mail address</label>
+        <input class="onboard-input" id="onboardEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
+        <p class="onboard-error" id="emailError" role="alert" hidden>Please enter a valid e-mail address, like name@example.com.</p>
+        <label class="onboard-label onboard-password-label" for="onboardPassword">Password</label>
+        <div class="password-wrap">
+          <input class="onboard-input" id="onboardPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters" aria-describedby="passwordNote">
+          <button type="button" class="password-toggle" id="passwordToggle" aria-pressed="false" aria-label="Show password">Show</button>
         </div>
-        <div id="googleBlock" hidden>
-          <label class="onboard-label" for="onboardEmail">Google email address</label>
-          <input class="onboard-input" id="onboardEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
-          <p class="onboard-error" id="emailError" role="alert" hidden>Please enter a valid email address.</p>
-        </div>
-        <div id="passwordBlock" hidden>
-          <label class="onboard-label onboard-password-label" for="onboardPassword">Password (at least 8 characters)</label>
-          <div class="onboard-password-row">
-            <input class="onboard-input" id="onboardPassword" type="password" autocomplete="new-password" placeholder="Choose a password for this device" aria-describedby="passwordNote">
-            <button type="button" class="onboard-password-toggle" id="passwordToggle" aria-pressed="false" aria-label="Show password">Show</button>
+        <p class="onboard-safety" id="passwordNote">Use a password for this app — never reuse your real Google or Apple password here.</p>
+        <p class="onboard-error" id="passwordError" role="alert" hidden>Your password needs at least 8 characters.</p>
+        <div id="passwordConfirmBlock">
+          <label class="onboard-label onboard-password-label" for="onboardPasswordConfirm">Repeat password</label>
+          <div class="password-wrap">
+            <input class="onboard-input" id="onboardPasswordConfirm" type="password" autocomplete="new-password" placeholder="Type the same password again">
+            <button type="button" class="password-toggle" id="passwordConfirmToggle" aria-pressed="false" aria-label="Show repeated password">Show</button>
           </div>
-          <p class="onboard-safety" id="passwordNote">This password is only for this device. Never use your real Apple or Google password here.</p>
-          <p class="onboard-error" id="passwordError" role="alert" hidden>Please use at least 8 characters.</p>
-          <div id="confirmBlock">
-            <label class="onboard-label onboard-password-label" for="onboardPasswordConfirm">Repeat password</label>
-            <div class="onboard-password-row">
-              <input class="onboard-input" id="onboardPasswordConfirm" type="password" autocomplete="new-password" placeholder="Repeat the same password" aria-describedby="confirmNote">
-              <button type="button" class="onboard-password-toggle" id="passwordConfirmToggle" aria-pressed="false" aria-label="Show repeated password">Show</button>
-            </div>
-            <p class="onboard-safety" id="confirmNote">Both entries must match.</p>
-            <p class="onboard-error" id="confirmError" role="alert" hidden>The passwords do not match. Please type the same password twice.</p>
-          </div>
-          <p class="onboard-error" id="accountError" role="alert" hidden></p>
+          <p class="onboard-error" id="passwordConfirmError" role="alert" hidden>The passwords do not match. Type the same password twice.</p>
         </div>
-        <button class="button button--primary onboard-cta" id="onboardContinue" type="button" disabled>Continue</button>
-        <p class="onboard-fine">This account stays on this device because this page has no server. For one account on every device, a backend would be needed later. Your password is hashed locally and never sent.</p>
+        <p class="onboard-error" id="authError" role="alert" hidden></p>
+        <button class="button button--primary onboard-cta" id="onboardContinue" type="button">Create account</button>
+        <p class="onboard-fine">Your account and progress stay on this device only. No server is connected, so nothing is sent anywhere. Your password is hashed locally and never sent.</p>
       </div>
 
       <div class="onboard-step" data-step="why" hidden>
@@ -263,6 +252,7 @@
           <div class="build-line" id="buildLine" aria-label="Your sentence"></div>
           <div class="build-pool" id="buildPool" role="group" aria-label="Word tiles"></div>
           <p class="build-hint" id="buildHint"></p>
+          <button type="button" class="build-clear" id="buildClear">Clear all words</button>
         </div>
 
         <div id="dictationArea" hidden>
@@ -270,6 +260,7 @@
           <input id="dictationInput" class="dictation-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Listen first, then type…">
           <p class="build-hint">Hear it → type it → check → hear it again and say it aloud.</p>
         </div>
+        <p class="answer-hint" id="answerHint" aria-live="polite"></p>
       </div>
 
       <div id="lessonComplete" hidden>

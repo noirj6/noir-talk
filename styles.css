@@ -193,6 +193,13 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .choice:hover { border-color: var(--line); background: rgba(185,14,46,.10); }
 .choice:active { transform: scale(.99); }
 .choice-key { flex: none; width: 30px; height: 30px; border-radius: 9px; border: 1px solid var(--line-soft); display: grid; place-items: center; font-size: 12px; font-weight: 700; color: var(--muted); background: rgba(5,5,5,.4); }
+#authError { padding: 11px 13px; border-radius: 12px; border: 1px solid rgba(255,92,122,.55); background: rgba(185,14,46,.16); }
+.onboard-signin-options { flex-direction: row; }
+.onboard-signin-options .onboard-signin { flex: 1 1 0; justify-content: center; text-align: center; min-height: 56px; }
+.onboard-signin-options .onboard-signin-text { align-items: center; }
+.build-clear { margin-top: 6px; min-height: 40px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-soft); background: rgba(255,255,255,.04); color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+.build-clear:hover { color: var(--white); border-color: rgba(185,14,46,.5); }
+.answer-hint { margin-top: 16px; color: var(--muted); font-size: 13px; line-height: 1.5; min-height: 1.2em; }
 .choice.is-selected { border-color: rgba(185,14,46,.7); background: rgba(185,14,46,.16); }
 .choice.is-selected .choice-key { border-color: rgba(185,14,46,.7); color: var(--white); }
 .choice.is-correct { border-color: var(--good); background: rgba(63,174,122,.14); }
