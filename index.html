@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#050505">
+  <meta name="description" content="NOIR Learn — short language lessons, vocabulary and sentences. The second house in the NOIR family.">
+  <title>NOIR Learn — Languages, step by step</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+
+    <header class="topbar" aria-label="Main navigation">
+      <a class="brand" href="#" data-view="learn" aria-label="NOIR Learn home">
+        <span class="brand-word">NOIR</span><span class="brand-period">.</span><span class="brand-sub">Learn</span>
+      </a>
+      <nav class="main-nav" aria-label="Views">
+        <button class="nav-link is-active" data-view="learn" type="button">Learn</button>
+        <button class="nav-link" data-view="words" type="button">Words</button>
+        <button class="nav-link" data-view="progress" type="button">Progress</button>
+      </nav>
+      <label class="language-select"><span class="sr-only">Choose a language</span><select id="languageSelect" aria-label="Choose a language"></select></label>
+      <div class="top-stats" aria-label="Your progress">
+        <span class="stat-pill" id="pillStreak" title="Day streak">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5c.8 3.2-1.1 4.8-2.3 6.2C8.4 10.2 7.5 11.4 7.5 13a4.5 4.5 0 0 0 9 0c0-1.1-.5-2.1-1.1-3-.3 1-.9 1.8-1.9 2.2.4-3-.5-6.9-1.5-9.7Z"/></svg>
+          <b id="statStreak">0</b>
+        </span>
+        <span class="stat-pill" id="pillXp" title="Experience points">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14.6 9.4 21.5 9.9 16.2 14.3 17.8 21.2 12 17.3 6.2 21.2 7.8 14.3 2.5 9.9 9.4 9.4Z"/></svg>
+          <b id="statXp">0</b><span class="stat-label">XP</span>
+        </span>
+        <span class="stat-pill" id="pillGoal" title="Today's goal">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
+          <b id="statGoal">0/50</b>
+        </span>
+      </div>
+    </header>
+
+    <main id="mainView">
+      <!-- ============ LEARN VIEW ============ -->
+      <section id="view-learn" class="view">
+        <div class="hero reveal">
+          <div class="hero-text">
+            <p class="eyebrow">House two · The NOIR family</p>
+            <h1>Learn <span id="heroLanguage">Spanish</span>,<br><em>step by step.</em></h1>
+            <p class="hero-copy">Short lessons, real words and sentences you can actually use. A few minutes a day is enough — your progress is saved on this device.</p>
+            <div class="hero-actions">
+              <button class="button button--primary" id="continueBtn" type="button">Continue learning</button>
+              <button class="button button--ghost" data-view="words" type="button">Browse words</button>
+            </div>
+          </div>
+          <aside class="today-card glass" aria-labelledby="todayTitle">
+            <p class="section-kicker">Today</p>
+            <h2 id="todayTitle">Your daily goal</h2>
+            <div class="goal-track" role="progressbar" aria-label="Daily goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalTrack">
+              <i id="goalBar"></i>
+            </div>
+            <p class="goal-text"><strong id="goalTextBig">0 XP</strong> <span id="goalTextSmall">of 50 XP today — finish a lesson to begin.</span></p>
+            <div class="today-stats">
+              <div><strong id="todayLevel">Level 1</strong><span id="todayRank">Newcomer</span></div>
+              <div><strong id="todayStreak">0 days</strong><span>current streak</span></div>
+              <div><strong id="todayLessons">0/15</strong><span>lessons done</span></div>
+            </div>
+          </aside>
+        </div>
+
+        <div id="path"></div>
+      </section>
+
+      <!-- ============ WORDS VIEW ============ -->
+      <section id="view-words" class="view" hidden>
+        <div class="page-head reveal">
+          <p class="section-kicker">Vocabulary</p>
+          <h2>Every word, <span class="red-period">in one place.</span></h2>
+          <p class="page-copy">Tap the speaker to hear a word. Words from finished lessons are marked as studied.</p>
+        </div>
+        <label class="searchbox searchbox--wide">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+          <input id="wordSearch" type="search" placeholder="Search English or your language…" autocomplete="off">
+        </label>
+        <p class="selection-note" id="wordCount"></p>
+        <div class="word-grid" id="wordGrid"></div>
+        <div class="empty-state" id="wordEmpty" hidden>
+          <h3>No words found</h3>
+          <p>Try another search — for example “water” or “gracias”.</p>
+        </div>
+      </section>
+
+      <!-- ============ PROGRESS VIEW ============ -->
+      <section id="view-progress" class="view" hidden>
+        <div class="page-head reveal">
+          <p class="section-kicker">Your progress</p>
+          <h2>Small steps, <span class="red-period">every day.</span></h2>
+        </div>
+
+        <div class="progress-grid">
+          <article class="glass panel">
+            <p class="section-kicker">Level</p>
+            <div class="level-row">
+              <span class="level-badge" id="levelBadge">1</span>
+              <div>
+                <h3 id="levelRank">Newcomer</h3>
+                <p id="levelText">0 XP — 200 XP to the next level</p>
+              </div>
+            </div>
+            <div class="goal-track" role="progressbar" aria-label="Progress to next level" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="levelTrack"><i id="levelBar"></i></div>
+          </article>
+
+          <article class="glass panel">
+            <p class="section-kicker">Streak</p>
+            <h3 class="panel-big"><span id="streakBig">0</span> <span class="panel-big-unit">days</span></h3>
+            <p class="panel-note" id="streakNote">Finish a lesson today to start your streak.</p>
+            <div class="week-row" id="weekRow" aria-label="Last seven days"></div>
+          </article>
+
+          <article class="glass panel">
+            <p class="section-kicker">Daily goal</p>
+            <h3 class="panel-big">How much today?</h3>
+            <p class="panel-note">Earn XP in lessons to reach your goal. 10 XP for every correct answer.</p>
+            <div class="goal-choice" role="group" aria-label="Choose daily goal">
+              <button type="button" data-goal="20">20 XP</button>
+              <button type="button" data-goal="50">50 XP</button>
+              <button type="button" data-goal="100">100 XP</button>
+            </div>
+          </article>
+
+          <article class="glass panel">
+            <p class="section-kicker">Overview</p>
+            <div class="stat-list">
+              <div><span>Total XP</span><strong id="ovXp">0</strong></div>
+              <div><span>Lessons in this language</span><strong id="ovLessons">0 / 15</strong></div>
+              <div><span>Words studied</span><strong id="ovWords">0</strong></div>
+              <div><span>Answer accuracy</span><strong id="ovAccuracy">—</strong></div>
+              <div><span>Best streak</span><strong id="ovBestStreak">0 days</strong></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="danger-zone">
+          <div>
+            <h3>Start over</h3>
+            <p>Reset all XP, stars and streaks on this device. This cannot be undone.</p>
+          </div>
+          <button class="button button--ghost" id="resetBtn" type="button">Reset progress</button>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <a class="brand brand--footer" href="#" data-view="learn"><span class="brand-word">NOIR</span><span class="brand-period">.</span><span class="brand-sub">Learn</span></a>
+        <span>House two of the NOIR family — learn a little every day.</span>
+        <a class="footer-link" href="https://timothynjeri078-stack.github.io/" target="_blank" rel="noopener">Visit NOIR, house one →</a>
+      </footer>
+    </main>
+
+    <!-- ============ LESSON VIEW ============ -->
+    <section id="lessonView" hidden aria-label="Lesson">
+      <div class="lesson-top">
+        <button class="icon-button" id="lessonClose" type="button" aria-label="Leave lesson">×</button>
+        <div class="lesson-progress" role="progressbar" aria-label="Lesson progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="lessonTrack"><i id="lessonBar"></i></div>
+        <span class="lesson-count" id="lessonCount">1 / 10</span>
+      </div>
+      <p class="lesson-meta" id="lessonMeta">Lesson</p>
+
+      <div id="questionArea">
+        <p class="question-kind" id="questionKind">Choose the correct translation</p>
+        <div class="question-prompt-row">
+          <h2 class="question-prompt" id="questionPrompt"></h2>
+          <button class="speaker-button" id="speakBtn" type="button" aria-label="Listen to the word" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.5 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>
+          </button>
+        </div>
+
+        <div class="choice-list" id="choiceList" role="group" aria-label="Answer choices"></div>
+
+        <div id="buildArea" hidden>
+          <div class="build-line" id="buildLine" aria-label="Your sentence"></div>
+          <div class="build-pool" id="buildPool" role="group" aria-label="Word tiles"></div>
+          <p class="build-hint" id="buildHint"></p>
+        </div>
+      </div>
+
+      <div id="lessonComplete" hidden>
+        <div class="complete-stars" id="completeStars" aria-label="Lesson result"></div>
+        <h2 class="complete-title" id="completeTitle">Lesson complete.</h2>
+        <p class="complete-copy" id="completeCopy"></p>
+        <div class="complete-xp"><strong id="completeXp">+0 XP</strong><span id="completeAccuracy"></span></div>
+        <div class="complete-actions">
+          <button class="button button--ghost" id="completeBack" type="button">Back to path</button>
+          <button class="button button--primary" id="completeNext" type="button">Next lesson</button>
+        </div>
+      </div>
+
+      <div class="lesson-footer" id="lessonFooter">
+        <button class="button button--primary lesson-check" id="checkBtn" type="button" disabled>Check</button>
+        <div class="feedback" id="feedback" hidden>
+          <div>
+            <strong id="feedbackTitle"></strong>
+            <p id="feedbackText"></p>
+          </div>
+          <button class="button button--primary" id="feedbackNext" type="button">Continue</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav" aria-label="Views">
+    <button class="bottom-link is-active" data-view="learn" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 18.5A2.5 2.5 0 0 1 6.5 16H20v5H6.5A2.5 2.5 0 0 1 4 18.5Z"/></svg>
+      <span>Learn</span>
+    </button>
+    <button class="bottom-link" data-view="words" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z"/></svg>
+      <span>Words</span>
+    </button>
+    <button class="bottom-link" data-view="progress" type="button">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg>
+      <span>Progress</span>
+    </button>
+  </nav>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="courses-frja.js"></script>
+  <script src="courses-koarzh.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
