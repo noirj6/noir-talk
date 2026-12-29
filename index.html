@@ -35,12 +35,30 @@
           <input class="onboard-input" id="onboardEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
           <p class="onboard-error" id="emailError" role="alert" hidden>Please enter a valid email address.</p>
         </div>
-        <label class="onboard-label onboard-password-label" for="onboardPassword">Demo password</label>
-        <input class="onboard-input" id="onboardPassword" type="password" autocomplete="off" placeholder="Make up a demo password" aria-describedby="passwordNote">
-        <p class="onboard-safety" id="passwordNote">Demo only: make up a password. Never enter your real Apple or Google password here.</p>
-        <p class="onboard-error" id="passwordError" role="alert" hidden>Please enter a made-up demo password.</p>
+        <div id="passwordBlock" hidden>
+          <label class="onboard-label onboard-password-label" for="onboardPassword">Demo password</label>
+          <input class="onboard-input" id="onboardPassword" type="password" autocomplete="off" placeholder="Make up a demo password" aria-describedby="passwordNote">
+          <p class="onboard-safety" id="passwordNote">Demo only: make up a password. Never enter your real Apple or Google password here.</p>
+          <p class="onboard-error" id="passwordError" role="alert" hidden>Please enter a made-up demo password.</p>
+        </div>
         <button class="button button--primary onboard-cta" id="onboardContinue" type="button">Continue</button>
         <p class="onboard-fine">No real account is connected. Your demo password is not sent or saved. Your email and progress stay in this browser.</p>
+      </div>
+
+      <div class="onboard-step" data-step="code" hidden>
+        <p class="onboard-eyebrow">Confirm it’s you · Demo</p>
+        <h2>Enter the demo code</h2>
+        <p class="onboard-copy">No email was sent and no real account is verified. Enter the demo code shown on this device.</p>
+        <div class="onboard-code-demo" aria-label="Demo code shown on this device">
+          <span id="demoCode">••••••</span>
+          <button type="button" class="onboard-code-resend" id="codeResend">New code</button>
+        </div>
+        <label class="onboard-label" for="codeInput">6-digit demo code</label>
+        <input class="onboard-input onboard-code-input" id="codeInput" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" aria-describedby="codeNote">
+        <p class="onboard-safety" id="codeNote">Never enter a real Apple or Google code here.</p>
+        <p class="onboard-error" id="codeError" role="alert" hidden>That code doesn’t match. Try the demo code shown above.</p>
+        <button class="button button--primary onboard-cta" id="codeContinue" type="button" disabled>Confirm code</button>
+        <button type="button" class="onboard-back" id="codeBack">← Use a different sign-in</button>
       </div>
 
       <div class="onboard-step" data-step="why" hidden>

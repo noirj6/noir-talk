@@ -445,6 +445,11 @@ body.is-onboarding { overflow: hidden; }
 .onboard-signin-text small { font-size: 12px; color: var(--muted); font-weight: 500; }
 .onboard-password-label { margin-top: 16px; }
 .onboard-safety { margin: 9px 2px 0; color: #ffc4cd; font-size: 12px; line-height: 1.45; }
+.onboard-code-demo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 20px; padding: 16px 18px; border-radius: 18px; border: 1px dashed rgba(220, 40, 70, .55); background: rgba(185, 14, 46, .08); }
+.onboard-code-demo span { font-size: 26px; font-weight: 800; letter-spacing: .2em; }
+.onboard-code-resend { flex: 0 0 auto; min-height: 40px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .05); color: var(--white); font-size: 13px; font-weight: 700; cursor: pointer; }
+.onboard-code-input { text-align: center; font-size: 22px; font-weight: 800; letter-spacing: .32em; }
+.onboard-back { display: block; margin: 16px auto 0; min-height: 44px; padding: 8px 12px; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
 /* Locked lessons on the path */
 .trail-node.is-locked { cursor: not-allowed; }
 .trail-node.is-locked .node-disc { opacity: .55; filter: grayscale(.35); }

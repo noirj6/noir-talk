@@ -1203,10 +1203,19 @@ renderPath();
 renderWords();
 renderProgress();
 
-/* First-visit demo: no account authentication. The locally entered demo
-   password is never saved or sent and is cleared before the next step. */
-const ONBOARD_STEPS = ['account', 'why', 'heard', 'language', 'done'];
-let onboardDraft = { method: 'apple', email: '', why: null, heard: null, course: null };
+/* First-visit demo: no account authentication. The demo password is never
+   saved or sent. The confirmation code is generated and checked locally. */
+const ONBOARD_STEPS = ['account', 'code', 'why', 'heard', 'language', 'done'];
+let onboardDraft = { method: 'apple', email: '', code: '', why: null, heard: null, course: null };
+function onboardNewCode() {
+  let code;
+  do { code = String(Math.floor(100000 + Math.random() * 900000)); } while (code === onboardDraft.code);
+  onboardDraft.code = code;
+  $('#demoCode').textContent = code;
+  $('#codeInput').value = '';
+  $('#codeError').hidden = true;
+  $('#codeContinue').disabled = true;
+}
 function onboardShow(step) {
   ONBOARD_STEPS.forEach((s) => {
     const el = document.querySelector(`#onboarding .onboard-step[data-step="${s}"]`);
@@ -1283,8 +1292,11 @@ function initOnboarding() {
     });
     const appleBlock = $('#appleBlock');
     const googleBlock = $('#googleBlock');
+    const passwordBlock = $('#passwordBlock');
     if (appleBlock) appleBlock.hidden = method !== 'apple';
     if (googleBlock) googleBlock.hidden = method !== 'google';
+    if (passwordBlock) passwordBlock.hidden = method !== 'google';
+    if (method === 'apple') $('#onboardPassword').value = '';
   };
   document.querySelectorAll('.onboard-signin').forEach((btn) => {
     btn.addEventListener('click', () => setMethod(btn.dataset.method));
@@ -1303,7 +1315,7 @@ function initOnboarding() {
     if (err) err.hidden = true;
     const password = $('#onboardPassword');
     const passwordError = $('#passwordError');
-    if (!password?.value.trim()) {
+    if (!apple && !password?.value.trim()) {
       if (passwordError) passwordError.hidden = false;
       password?.focus();
       return;
@@ -1311,12 +1323,35 @@ function initOnboarding() {
     if (passwordError) passwordError.hidden = true;
     onboardDraft.email = value;
     password.value = '';
-    onboardShow('why');
+    onboardNewCode();
+    onboardShow('code');
+    $('#codeInput').focus({ preventScroll: true });
   };
   $('#onboardContinue')?.addEventListener('click', continueDemo);
   $('#onboardPassword')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') continueDemo();
   });
+  const codeInput = $('#codeInput');
+  codeInput.addEventListener('input', () => {
+    codeInput.value = codeInput.value.replace(/\D/g, '').slice(0, 6);
+    $('#codeContinue').disabled = codeInput.value.length !== 6;
+    $('#codeError').hidden = true;
+  });
+  const confirmCode = () => {
+    if (codeInput.value.length !== 6) return;
+    if (codeInput.value !== onboardDraft.code) {
+      $('#codeError').hidden = false;
+      codeInput.focus();
+      return;
+    }
+    codeInput.value = '';
+    onboardDraft.code = '';
+    onboardShow('why');
+  };
+  $('#codeContinue').addEventListener('click', confirmCode);
+  codeInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmCode(); });
+  $('#codeResend').addEventListener('click', () => { onboardNewCode(); codeInput.focus({ preventScroll: true }); });
+  $('#codeBack').addEventListener('click', () => { onboardDraft.code = ''; codeInput.value = ''; onboardShow('account'); });
   onboardPick(document.querySelector('#onboarding .onboard-step[data-step="why"] .onboard-options'), (v) => {
     onboardDraft.why = v;
     const btn = $('#whyContinue');
