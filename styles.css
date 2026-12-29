@@ -249,7 +249,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
   .brand-sub { display: none; }
   .topbar { gap: 12px; padding: 13px 0 11px; }
   .stat-pill { height: 33px; padding: 0 10px; font-size: 12px; }
-  .lesson-node { flex-basis: 150px; padding: 16px; }
+  .lesson-node { flex-basis: auto; padding: 0; }
   .word-grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
   .today-card, .panel { padding: 22px 20px; }
   .footer-link { margin-left: 0; }
