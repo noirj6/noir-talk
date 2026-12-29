@@ -1039,12 +1039,16 @@ function checkAnswer() {
     $('#dictationInput').disabled = true;
   } else if (q.kind === 'choice' || q.kind === 'listen') {
     ok = lesson.selected === q.answer;
+    // First miss must not turn the correct card green — that gives the answer
+    // away. Green reveal only on a correct answer or on the second miss
+    // (retry). A first miss only marks the learner's own pick as wrong.
+    const mayReveal = ok || !!lesson.retried;
     $$('#choiceList .choice').forEach((el) => {
       const txt = el.lastChild.textContent;
       el.classList.remove('is-selected');
-      if (txt === q.answer) el.classList.add('is-correct');
+      if (mayReveal && txt === q.answer) el.classList.add('is-correct');
       else if (txt === lesson.selected) el.classList.add('is-wrong');
-      else el.classList.add('is-dim');
+      else if (mayReveal) el.classList.add('is-dim');
     });
   } else {
     const guess = lesson.built.map((t) => t.word).join(' ');
@@ -1200,15 +1204,26 @@ function finishLesson() {
   const streak = currentStreak();
   if (streak > state.bestStreak) state.bestStreak = streak;
   state.lastDay = tk;
+  // One XP rule for every display: first-try correct answers (10 XP each,
+  // no retry XP) plus a one-time 10 XP completion bonus. The lesson header,
+  // the completion card and the path pill all use this same earned value.
+  const firstTryXp = lesson.correct * XP_PER_CORRECT;
+  const completionBonus = firstTryXp > 0 ? XP_PER_CORRECT : 0;
+  const earnedXp = firstTryXp + completionBonus;
+  if (completionBonus) {
+    state.xp = (state.xp || 0) + completionBonus;
+    state.dailyXp[tk] = (state.dailyXp[tk] || 0) + completionBonus;
+  }
   saveState();
 
-  // Completion screen always shows a full bar and the XP actually earned
-  // in this lesson run (correct first-try answers only, no retry XP).
-  const earnedXp = Math.max(0, (state.xp || 0) - (typeof lesson.xpStart === 'number' ? lesson.xpStart : (state.xp || 0)));
   const totalQuestions = lesson.questions.length;
   $('#lessonBar').style.width = '100%';
   $('#lessonTrack').setAttribute('aria-valuenow', 100);
   $('#lessonCount').textContent = `${totalQuestions} / ${totalQuestions}`;
+  // Header line on the completion screen must show the same earned XP as
+  // the card (previously it lagged one question/bonus behind).
+  const metaEl = $('#lessonMeta');
+  if (metaEl) metaEl.textContent = `${data.unitTitle} · ${data.title} · +${earnedXp} XP`;
   $('#questionArea').hidden = true;
   $('#lessonFooter').hidden = true;
   $('#lessonComplete').hidden = false;
