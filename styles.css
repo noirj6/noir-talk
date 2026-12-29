@@ -305,7 +305,7 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 .reading-hint { color:#d3a8af !important; font-size:12px; }
 
 /* One calm daily practice; progress details remain in Progress. */
-body[data-view="learn"] .top-stats { display:none; }
+body[data-view-name="learn"] .top-stats { display:none; }
 .today-stats--honest strong { font-size:22px; }
 .today-stats--honest span { line-height:1.45; }
 .practice-modes { display:grid; grid-template-columns:repeat(3,1fr); gap:14px; margin:4px 0 36px; }
@@ -474,7 +474,7 @@ body.is-onboarding { overflow: hidden; }
 .learn-head { padding: 22px 0 6px; }
 .learn-head h1 { margin: 4px 0 6px; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: clamp(30px, 5vw, 44px); line-height: 1.05; letter-spacing: -.03em; }
 .learn-progress-line { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
-.learn-extra-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.learn-extra-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; order: 3; }
 .learn-extra-actions .button { min-height: 46px; padding: 12px 18px; font-size: 14px; }
 #view-learn .unit:first-child { margin-top: 22px; }
 /* Progress: readable light-on-dark cards, compact, no filler text */
@@ -564,4 +564,15 @@ body.is-in-lesson .intro-start { flex: none; width: 100%; margin-top: 14px; min-
   body.is-in-lesson .speak-actions .button { width: auto; flex: 1 1 0; min-height: 48px; font-size: 13px; padding: 0 8px; }
   body.is-in-lesson .speak-result { margin-top: 8px; font-size: 13px; min-height: 18px; }
   body.is-in-lesson .speak-note { font-size: 11px; }
+}
+
+/* Provider choice at the top of signup/login (Apple/iCloud vs Google/E-Mail) */
+.onboard-provider-options { display: flex; flex-direction: column; gap: 10px; margin: 0 0 10px; }
+.onboard-provider-note { margin: 0 0 16px; font-size: 12px; }
+
+/* Feedback open: keep the speak area fully reachable above the pinned card */
+body.is-in-lesson #lessonView.feedback-open #questionArea { padding-bottom: 360px; }
+@media (max-width: 640px) {
+  body.is-in-lesson .lesson-footer .feedback { padding: 14px 16px; gap: 10px; }
+  body.is-in-lesson .lesson-footer .feedback strong { font-size: 15px; }
 }

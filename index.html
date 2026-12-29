@@ -10,7 +10,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
+<body data-view-name="learn">
   <!-- ============ ONBOARDING (first visit only) ============ -->
   <section id="onboarding" hidden aria-label="Welcome to NOIR Talk">
     <div class="onboard-card">
@@ -21,6 +21,11 @@
         <p class="onboard-eyebrow">House two · The NOIR family</p>
         <h1 id="authTitle">Create your account</h1>
         <p class="onboard-copy" id="authCopy">Create an account with your e-mail and a password. Your progress is saved on this device.</p>
+        <div class="onboard-provider-options" role="radiogroup" aria-label="Choose how to continue">
+          <button type="button" class="onboard-signin" id="providerApple" role="radio" aria-checked="false"><span class="onboard-signin-text"><strong>Apple / iCloud</strong><small>Continue with your Apple e-mail on this device.</small></span></button>
+          <button type="button" class="onboard-signin is-selected" id="providerGoogle" role="radio" aria-checked="true"><span class="onboard-signin-text"><strong>Google / E-Mail</strong><small>Continue with e-mail and password on this device.</small></span></button>
+        </div>
+        <p class="onboard-copy onboard-provider-note">NOIR Talk runs without a server, so both options create a local account on this device with e-mail + password. No real Apple or Google account is connected, and nothing is sent anywhere.</p>
         <div class="onboard-signin-options" role="radiogroup" aria-label="Log in or create an account">
           <button type="button" class="onboard-signin is-selected" id="modeSignup" role="radio" aria-checked="true"><span class="onboard-signin-text"><strong>Create account</strong><small>New here? Start with e-mail and password.</small></span></button>
           <button type="button" class="onboard-signin" id="modeLogin" role="radio" aria-checked="false"><span class="onboard-signin-text"><strong>Log in</strong><small>Already have an account on this device.</small></span></button>
@@ -45,7 +50,7 @@
         </div>
         <p class="onboard-error" id="authError" role="alert" hidden></p>
         <button class="button button--primary onboard-cta" id="onboardContinue" type="button">Create account</button>
-        <p class="onboard-fine">Your account and progress stay on this device only. No server is connected, so nothing is sent anywhere. Your password is hashed locally and never sent.</p>
+        <p class="onboard-fine">Your account and progress stay on this device only. No server is connected, so nothing is sent anywhere — and we cannot check whether an e-mail address really exists. Your password is hashed locally and never sent.</p>
       </div>
 
       <div class="onboard-step" data-step="why" hidden>
@@ -125,15 +130,14 @@
         <div class="learn-head">
           <p class="eyebrow">Your course</p>
           <h1 id="learnTitle">Spanish</h1>
-          <p class="learn-progress-line" id="learnProgressLine">Lesson 1 is open. Finish it to unlock the next one.</p>
-          <div class="learn-extra-actions">
-            <button class="button button--primary" id="continueBtn" type="button">Start today’s shadow</button>
-            <button class="button button--ghost" id="openDictation" type="button">Dictation</button>
-            <button class="button button--ghost" id="openScene" type="button">Scene</button>
-            <button class="button button--ghost" id="openReview" type="button">Review</button>
-          </div>
         </div>
         <div id="path"></div>
+        <div class="learn-extra-actions">
+          <button class="button button--primary" id="continueBtn" type="button">Start today’s shadow</button>
+          <button class="button button--ghost" id="openDictation" type="button">Dictation</button>
+          <button class="button button--ghost" id="openScene" type="button">Scene</button>
+          <button class="button button--ghost" id="openReview" type="button">Review</button>
+        </div>
       </section>
 
       <!-- ============ WORDS VIEW ============ -->

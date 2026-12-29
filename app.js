@@ -461,7 +461,7 @@ function startSpeaking(q) {
   if (!SR) {
     // No speech recognition in this browser: honest Beta fallback that still
     // works — listen to the voice, say it aloud yourself, then tap again.
-    setSpeakResult(`Beta: this browser cannot check your voice. Listen once more, then say “${target}” aloud yourself.`, 'retry');
+    setSpeakResult('Beta: this browser cannot check your voice. Listen once more, then say it aloud yourself.', 'retry');
     if (note) note.textContent = 'Tip: open NOIR Talk in Chrome on Android for voice checking. Listening and repeating aloud still trains you here.';
     speak(target);
     return;
@@ -491,7 +491,7 @@ function startSpeaking(q) {
     if (ok) {
       setSpeakResult(`✓ Yes! You said: “${heard}” — that matches. Well spoken.`, 'ok');
     } else if (heard) {
-      setSpeakResult(`Heard: “${heard}”. Target: “${target}”. Listen once more and try again.`, 'retry');
+      setSpeakResult(`Heard: “${heard}”. Listen once more and try again.`, 'retry');
     } else {
       setSpeakResult('Nothing heard. Tap the microphone and say it clearly.', 'retry');
     }
@@ -537,7 +537,12 @@ function wireSpeaking(q) {
   const listenBtn = $('#speakListenBtn');
   const micBtn = $('#speakMicBtn');
   if (label) label.textContent = q.kind === 'dictation' ? 'Listen, then say it aloud' : `Say it aloud — ${currentCourse.name}`;
-  if (targetEl) targetEl.textContent = target;
+  // The target phrase must never be readable before the learner answers —
+  // showing it here would give the answer away. The speak area stays
+  // audio-only: listen + microphone compare against the hidden target.
+  // The phrase text appears later in the feedback card after a correct
+  // answer or the second miss.
+  if (targetEl) { targetEl.textContent = ''; targetEl.classList.add('is-hidden-phrase'); targetEl.setAttribute('aria-hidden', 'true'); }
   if (meaningEl) meaningEl.textContent = q.kind === 'build' ? (q.prompt || '') : (q.gloss || '');
   setSpeakResult('', '');
   if (note) note.textContent = speakSupported()
@@ -930,7 +935,10 @@ function startLesson(lessonId) {
   document.body.classList.add('is-in-lesson');
   document.documentElement.classList.add('is-in-lesson');
   window.scrollTo({ top: 0 });
-  renderLessonIntro();
+  // Direct start: tapping a path node opens the first question immediately
+  // (no intro gate on mobile). The word list remains on the intro screen
+  // markup but no longer blocks the exercise.
+  renderQuestion();
 }
 
 function renderLessonIntro() {
@@ -974,6 +982,7 @@ function setAnswerHint(text) {
   if (el) el.textContent = text || '';
 }
 function renderQuestion() {
+  $('#lessonView').classList.remove('feedback-open');
   $('#lessonIntro').hidden = true;
   if (lesson.showTip && lesson.index === 0 && lesson.data.tip) {
     lesson.showTip = false;
@@ -1207,11 +1216,14 @@ function checkAnswer() {
   }
   saveState();
   renderStats();
+  const metaNow = $('#lessonMeta');
+  if (metaNow) metaNow.textContent = `${lesson.data.unitTitle} · ${lesson.data.title} · +${Math.max(0, state.xp - (typeof lesson.xpStart === 'number' ? lesson.xpStart : state.xp))} XP` + (q.review ? ' · Review' : '');
 
   const fb = $('#feedback');
   fb.hidden = false;
   fb.classList.toggle('is-wrong', !ok);
   $('#checkBtn').hidden = true;
+  setAnswerHint('');
   $('#feedbackTitle').textContent = ok ? '✓ Correct — well done.' : '✗ Not quite.';
   // First miss: do not reveal the answer. The learner gets the same question
   // again via Try again and finds it themselves. Only a second miss (on the
@@ -1385,7 +1397,14 @@ function checkAnswer() {
   }
   const fbNext = $('#feedbackNext');
   fbNext.textContent = (!ok && !isRetry) ? 'Try again' : 'Continue';
-  fbNext.focus();
+  // The feedback card is pinned at the bottom — scroll the free speaking
+  // area to the top of the question scroller (extra bottom room comes
+  // from .feedback-open) so Listen / Tap & speak stay fully tappable
+  // and nothing is covered.
+  $('#lessonView').classList.add('feedback-open');
+  const speakAreaEl = $('#speakArea');
+  if (speakAreaEl) speakAreaEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  fbNext.focus({ preventScroll: true });
 }
 
 function nextQuestion() {
@@ -1417,16 +1436,11 @@ function finishLesson() {
   const streak = currentStreak();
   if (streak > state.bestStreak) state.bestStreak = streak;
   state.lastDay = tk;
-  // One XP rule for every display: first-try correct answers (10 XP each,
-  // no retry XP) plus a one-time 10 XP completion bonus. The lesson header,
-  // the completion card and the path pill all use this same earned value.
-  const firstTryXp = lesson.correct * XP_PER_CORRECT;
-  const completionBonus = firstTryXp > 0 ? XP_PER_CORRECT : 0;
-  const earnedXp = firstTryXp + completionBonus;
-  if (completionBonus) {
-    state.xp = (state.xp || 0) + completionBonus;
-    state.dailyXp[tk] = (state.dailyXp[tk] || 0) + completionBonus;
-  }
+  // One XP rule for every display: 10 XP per first-try correct answer,
+  // credited immediately when answering (no retry XP, no end bonus).
+  // The running lesson header, the completion card and the total XP pill
+  // therefore always show exactly the same earned value.
+  const earnedXp = lesson.correct * XP_PER_CORRECT;
   saveState();
 
   const totalQuestions = lesson.questions.length;
@@ -1698,6 +1712,22 @@ function initOnboarding() {
   }
   $('#modeSignup')?.addEventListener('click', () => setAuthMode('signup'));
   $('#modeLogin')?.addEventListener('click', () => setAuthMode('login'));
+  // Provider choice (Apple/iCloud vs Google/E-Mail): on this server-free
+  // site both lead to the same honest local e-mail + password account.
+  // No real Apple/Google sign-in, no code step, nothing is sent.
+  const setProvider = (provider) => {
+    onboardDraft.method = provider;
+    const apple = $('#providerApple');
+    const google = $('#providerGoogle');
+    if (apple) { apple.classList.toggle('is-selected', provider === 'apple'); apple.setAttribute('aria-checked', String(provider === 'apple')); }
+    if (google) { google.classList.toggle('is-selected', provider === 'google'); google.setAttribute('aria-checked', String(provider === 'google')); }
+    const copy = $('#authCopy');
+    if (copy) copy.textContent = provider === 'apple'
+      ? 'Continue with your Apple / iCloud e-mail and a password for this app. Your progress is saved on this device.'
+      : 'Create an account with your e-mail and a password. Your progress is saved on this device.';
+  };
+  $('#providerApple')?.addEventListener('click', () => setProvider('apple'));
+  $('#providerGoogle')?.addEventListener('click', () => setProvider('google'));
   const wirePasswordToggle = (inputId, buttonId) => {
     const input = $(inputId);
     const btn = $(buttonId);
