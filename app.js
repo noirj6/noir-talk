@@ -711,6 +711,7 @@ function renderQuestion() {
     $('#lessonCount').textContent = `1 / ${lesson.questions.length}`;
     const firstQ = lesson.questions[0];
     $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title} · +${Math.max(0, state.xp - (lesson.xpStart || state.xp))} XP` + (firstQ && firstQ.review ? ' · Review first' : '');
+    $('#lessonIntro').hidden = true;
     $('#questionArea').hidden = false;
     $('#lessonComplete').hidden = true;
     $('#lessonFooter').hidden = false;
@@ -729,7 +730,8 @@ function renderQuestion() {
     return;
   }
   lesson.tipScreen = false;
-  $('#checkBtn').textContent = 'Check';
+  $('#lessonIntro').hidden = true;
+  $('#checkBtn').textContent = 'Check answer';
   const q = lesson.questions[lesson.index];
   $('#questionPrompt').setAttribute('dir', 'auto');
   $('#buildLine').setAttribute('dir', currentCourse.code === 'ar' ? 'rtl' : 'ltr');
@@ -910,7 +912,7 @@ function checkAnswer() {
   fb.hidden = false;
   fb.classList.toggle('is-wrong', !ok);
   $('#checkBtn').hidden = true;
-  $('#feedbackTitle').textContent = ok ? 'Correct — well done.' : 'Not quite.';
+  $('#feedbackTitle').textContent = ok ? '✓ Correct — well done.' : '✗ Not quite.';
   $('#feedbackText').textContent = ok
     ? (q.kind === 'build' ? `“${q.answerText}” — +${XP_PER_CORRECT} XP.` : q.kind === 'dictation' ? `You typed it right — +${XP_PER_CORRECT} XP. Now say it aloud once.` : `+${XP_PER_CORRECT} XP. Keep going.`)
     : (q.kind === 'build'

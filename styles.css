@@ -336,3 +336,33 @@ body.is-in-lesson .app-shell { min-height: 100dvh; display: flex; flex-direction
 body.is-in-lesson #lessonView { flex: 1; display: flex; flex-direction: column; width: 100%; max-width: 720px; margin: 0 auto; padding: 14px 18px calc(10px + env(safe-area-inset-bottom)); }
 body.is-in-lesson #questionArea { flex: 1; }
 body.is-in-lesson .lesson-footer { position: sticky; bottom: 0; margin-top: auto; }
+
+/* ---------- Feedback pinned to the bottom, always visible without scrolling ---------- */
+body.is-in-lesson .lesson-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; margin: 0; padding: 14px 16px calc(14px + env(safe-area-inset-bottom)); background: linear-gradient(180deg, rgba(5,5,5,0), rgba(5,5,5,.96) 34%); }
+body.is-in-lesson .lesson-footer > * { max-width: 688px; margin-left: auto; margin-right: auto; }
+body.is-in-lesson #lessonView { padding-bottom: 190px; }
+body.is-in-lesson .lesson-footer .feedback { align-items: stretch; }
+body.is-in-lesson .lesson-footer #feedbackNext { width: 100%; min-height: 58px; font-size: 16px; border-radius: 16px; }
+@media (max-width: 640px) {
+  body.is-in-lesson .lesson-footer .feedback { flex-direction: column; }
+  body.is-in-lesson .lesson-footer .feedback p { max-width: none; }
+}
+
+/* ---------- Snowy 4: Words as single-column rows ---------- */
+.word-grid { grid-template-columns: 1fr; }
+.word-card { flex-direction: row; align-items: center; gap: 14px; padding: 14px 16px; }
+.word-card-top { display: contents; }
+.word-es { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; font-size: 17px; }
+.word-en { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.word-unit { display: none; }
+.word-learned { flex: none; }
+/* ---------- Snowy 3: feedback never overlaps, text stacks cleanly ---------- */
+.feedback > div { min-width: 0; }
+.talk-practice { line-height: 1.5; }
+.practice-result { margin-top: 8px; }
+/* ---------- Snowy 5: compact progress ---------- */
+#view-progress .page-head { margin-bottom: 14px; }
+#view-progress .page-head h2 { font-size: clamp(24px, 4vw, 34px); }
+#view-progress .panels { gap: 12px; }
+#view-progress .panel { padding: 18px; }
+.stat-list div { padding: 8px 0; }
