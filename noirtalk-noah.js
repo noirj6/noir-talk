@@ -211,6 +211,9 @@
       return `Hello — I am Noah, your ${c.name} learning helper. Ask me what a word means, how to say something, or tap “Quiz me”.`;
     }
     if (/\bquiz\b/.test(low)) return 'quiz'; // handled specially (needs container)
+    if (/\bnoir\b/i.test(text) && /(mean|french|franz|schwarz|black|bedeut)/i.test(text)) {
+      return `NOIR means “black” in French — “schwarz”. It is the name of this whole house family: NOIR Talk, NOIR Manhwa and NOIR Music.`;
+    }
     if (/\bhint\b|help me|stuck|how do i answer/.test(low)) return lessonHint();
     const translated = translateAsk(text);
     if (translated) return translated;
@@ -288,9 +291,9 @@
     return `Hi, I am Noah. ${ctxLine}\nAsk me what a word means, how to say something, or tap “Quiz me”.\nI only use the words inside your NOIR Talk lessons — if a word is not there yet, I will tell you honestly.`;
   }
 
-  function sendText(text) {
-    const clean = (text || '').trim();
-    if (!clean) return;
+  let sending = false;
+  const pendingQueue = [];
+  function processOne(clean) {
     addMsg('u', clean);
     const answer = answerFor(clean);
     if (answer === 'quiz') {
@@ -300,6 +303,30 @@
       addBot(answer);
     }
     saveHistory();
+  }
+  function sendText(text) {
+    const clean = (text || '').trim();
+    if (!clean) return;
+    if (sending) {
+      // Never drop or overwrite a question: queue it visibly and send next.
+      pendingQueue.push(clean);
+      showQueued();
+      return;
+    }
+    sending = true;
+    try {
+      processOne(clean);
+      while (pendingQueue.length) processOne(pendingQueue.shift());
+    } finally {
+      sending = false;
+      showQueued();
+    }
+  }
+  function showQueued() {
+    const el = document.querySelector('.noah-queue-note');
+    if (!el) return;
+    el.textContent = pendingQueue.length ? `Will send next: “${pendingQueue[0]}”` : '';
+    el.hidden = !pendingQueue.length;
   }
 
   function buildPanel() {
@@ -319,6 +346,7 @@
           </div>
         </header>
         <div class="noah-log" aria-live="polite"></div>
+        <p class="noah-queue-note" hidden></p>
         <div class="noah-chips" role="group" aria-label="Quick questions">
           <button type="button" class="noah-chip" data-noah-chip="hint">Give me a hint</button>
           <button type="button" class="noah-chip" data-noah-chip="quiz">Quiz me</button>
@@ -386,8 +414,8 @@
     $('.noah-form', wrap).addEventListener('submit', (e) => {
       e.preventDefault();
       const val = inputEl.value;
-      inputEl.value = '';
-      sendText(val);
+      sendText(val); // question enters the history first...
+      if (inputEl.value === val) inputEl.value = ''; // ...only then clear the field
       if (inputEl) inputEl.focus({ preventScroll: true });
     });
 
