@@ -1105,13 +1105,25 @@ function checkAnswer() {
         : `The correct answer is: “${q.answer}”. Tap Continue when ready.`;
   }
   const phraseEl = $('#practicePhrase');
-  phraseEl.textContent = q.speakText;
-  phraseEl.classList.remove('is-hidden-phrase');
-  $('#practiceSpeak').onclick = () => speak(q.speakText);
+  // First miss: the practice phrase must not give the answer away either.
+  // Hide the phrase text (and disable its audio buttons) until the learner
+  // has answered correctly or missed twice. Only then is it shown for
+  // listen-and-repeat practice.
+  const firstMiss = !ok && !isRetry;
+  phraseEl.textContent = firstMiss ? '' : q.speakText;
+  phraseEl.classList.toggle('is-hidden-phrase', firstMiss);
+  phraseEl.setAttribute('aria-hidden', firstMiss ? 'true' : 'false');
+  const speakBtnEl = $('#practiceSpeak');
+  speakBtnEl.disabled = firstMiss;
+  speakBtnEl.title = firstMiss ? 'Available after your next try' : '';
+  speakBtnEl.onclick = () => { if (!firstMiss) speak(q.speakText); };
   const micBtn = $('#practiceMic');
   const micOut = $('#practiceResult');
   if (micOut) micOut.textContent = '';
   if (micBtn) {
+    // First miss: mic practice would reveal the target phrase, so keep it off.
+    if (firstMiss) { micBtn.disabled = true; micBtn.title = 'Available after your next try'; micBtn.onclick = null; }
+    else {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       micBtn.disabled = false;
@@ -1141,9 +1153,12 @@ function checkAnswer() {
         try { rec.start(); } catch { if (micOut) micOut.textContent = 'Could not start the microphone here. Listening and repeating aloud still works.'; }
       };
     }
+    }
   }
   const shadowBtn = $('#practiceShadow');
   if (shadowBtn) {
+    if (firstMiss) { shadowBtn.disabled = true; shadowBtn.title = 'Available after your next try'; shadowBtn.onclick = null; }
+    else {
     shadowBtn.onclick = () => {
       const phrase = q.speakText;
       const words = phrase.split(/\s+/).filter(Boolean).length || 1;
@@ -1169,6 +1184,7 @@ function checkAnswer() {
       };
       playPass();
     };
+    }
   }
   const fbNext = $('#feedbackNext');
   fbNext.textContent = (!ok && !isRetry) ? 'Try again' : 'Continue';
@@ -1319,6 +1335,24 @@ $('#resetBtn').addEventListener('click', () => {
   toast('Progress reset. Fresh start.');
 });
 
+/* ---------- Logout (keeps per-email progress on this device) ---------- */
+function logOut() {
+  // Save the current account's progress first, then drop only the session.
+  // The account (hashed password) and its per-email progress stay untouched,
+  // so logging back in with the same e-mail restores everything.
+  saveState();
+  try { localStorage.removeItem(SESSION_KEY); } catch { /* private mode */ }
+  window.location.href = window.location.pathname;
+}
+['#logoutBtn', '#logoutBtnProgress'].forEach((sel) => {
+  const btn = $(sel);
+  if (btn) btn.addEventListener('click', logOut);
+});
+const accountLine = $('#accountEmailLine');
+if (accountLine && state.profile?.email) {
+  accountLine.textContent = `Signed in as ${state.profile.email}. Log out keeps your progress saved on this device for this e-mail.`;
+}
+
 /* ---------- Course selection ---------- */
 const languageSelect = $('#languageSelect');
 COURSES.forEach((course) => {
@@ -1354,7 +1388,7 @@ renderProgress();
    user registers locally with email + password (min. 8 chars, repeated);
    only a SHA-256 hash (email as salt) is stored locally. For Apple/iCloud
    only the email is checked locally; no Apple password is ever asked. */
-const ONBOARD_STEPS = ['account', 'why', 'heard', 'language', 'done'];
+const ONBOARD_STEPS = ['account', 'why', 'heard', 'language'];
 let onboardDraft = { method: 'google', mode: 'signup', email: '', why: null, heard: null, course: null };
 let onboardBusy = false;
 function setOnboardBusy(busy, label) {
@@ -1414,9 +1448,11 @@ function onboardFinish() {
   renderPath();
   renderWords();
   renderProgress();
-  const welcome = $('#onboardWelcomeText');
-  if (welcome) welcome.textContent = `Your first ${currentCourse.name} lesson is unlocked. One short session a day is enough.`;
-  onboardShow('done');
+  // Straight to the course path — no extra welcome page in between.
+  const root = $('#onboarding');
+  if (root) root.hidden = true;
+  document.body.classList.remove('is-onboarding');
+  showView('learn');
 }
 function onboardPick(container, onPick) {
   if (!container) return;
@@ -1590,11 +1626,6 @@ function initOnboarding() {
     if (btn) btn.disabled = false;
   });
   $('#languageContinue')?.addEventListener('click', onboardFinish);
-  $('#onboardStart')?.addEventListener('click', () => {
-    root.hidden = true;
-    document.body.classList.remove('is-onboarding');
-    showView('learn');
-  });
   setAuthMode('signup');
   onboardShow('account');
 }
