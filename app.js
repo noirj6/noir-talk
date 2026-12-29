@@ -407,6 +407,12 @@ function renderPath() {
   const nextId = firstUnfinishedLessonId();
   const wrap = $('#path');
   wrap.innerHTML = '';
+  // Strong left/right swing. The pattern runs across ALL units (not reset per
+  // unit), so even units with only 3 lessons swing to both sides.
+  const BASE_OFFSETS = [0, 140, -140, 90, -90, 140, -140];
+  const scale = window.innerWidth <= 640 ? 0.5 : window.innerWidth <= 900 ? 0.8 : 1;
+  const offsets = BASE_OFFSETS.map((v) => Math.round(v * scale));
+  let globalIndex = 0;
   UNITS.forEach((unit) => {
     const section = document.createElement('section');
     section.className = 'unit reveal';
@@ -423,12 +429,14 @@ function renderPath() {
       <div class="path-trail"></div>`;
     const trail = section.querySelector('.path-trail');
     unit.lessons.forEach((lesson, i) => {
+      const off = offsets[globalIndex % offsets.length];
+      globalIndex += 1;
       const stars = state.stars[lesson.id] || 0;
       const isNext = lesson.id === nextId && !stars;
       const done = stars > 0;
       const row = document.createElement('div');
       row.className = 'trail-row';
-      row.style.setProperty('--off', [0, 44, 62, 34, -10, -48, -34, 0][i % 8] + 'px');
+      row.style.setProperty('--off', off + 'px');
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `trail-node${isNext ? ' is-current' : ''}${done ? ' is-done' : ''}`;
@@ -441,6 +449,41 @@ function renderPath() {
       btn.addEventListener('click', () => startLesson(lesson.id));
       row.appendChild(btn);
       trail.appendChild(row);
+    });
+    // One continuous curve through every node centre, drawn behind the discs.
+    requestAnimationFrame(() => {
+      trail.querySelectorAll('.trail-link').forEach((el) => el.remove());
+      const rows = [...trail.querySelectorAll('.trail-row')];
+      if (rows.length < 2) return;
+      const trailRect = trail.getBoundingClientRect();
+      const points = rows.map((row) => {
+        const disc = row.querySelector('.node-disc');
+        if (!disc) return null;
+        const r = disc.getBoundingClientRect();
+        return { x: r.left + r.width / 2 - trailRect.left, y: r.top + r.height / 2 - trailRect.top };
+      }).filter(Boolean);
+      if (points.length < 2) return;
+      const width = Math.ceil(Math.max(...points.map((p) => p.x)) + 8);
+      const height = Math.ceil(Math.max(...points.map((p) => p.y)) + 8);
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'trail-link');
+      svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+      svg.setAttribute('preserveAspectRatio', 'none');
+      svg.setAttribute('aria-hidden', 'true');
+      svg.setAttribute('focusable', 'false');
+      svg.style.width = width + 'px';
+      svg.style.height = height + 'px';
+      let d = `M ${points[0].x.toFixed(1)} ${points[0].y.toFixed(1)}`;
+      for (let k = 1; k < points.length; k++) {
+        const p0 = points[k - 1];
+        const p1 = points[k];
+        const midY = (p0.y + p1.y) / 2;
+        d += ` C ${p0.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${midY.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      }
+      const curve = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      curve.setAttribute('d', d);
+      svg.appendChild(curve);
+      trail.appendChild(svg);
     });
     wrap.appendChild(section);
   });
@@ -1147,3 +1190,17 @@ renderStats();
 renderPath();
 renderWords();
 renderProgress();
+/* Rebuild the winding path when the viewport crosses a breakpoint, so the
+   offsets and the connector curve always match the current width. */
+let lastPathScale = window.innerWidth <= 640 ? 0.5 : window.innerWidth <= 900 ? 0.8 : 1;
+let pathResizeTimer = null;
+window.addEventListener('resize', () => {
+  clearTimeout(pathResizeTimer);
+  pathResizeTimer = setTimeout(() => {
+    const scale = window.innerWidth <= 640 ? 0.5 : window.innerWidth <= 900 ? 0.8 : 1;
+    if (scale !== lastPathScale) {
+      lastPathScale = scale;
+      if (!document.body.classList.contains('is-in-lesson')) renderPath();
+    }
+  }, 180);
+});

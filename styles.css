@@ -366,3 +366,31 @@ body.is-in-lesson .lesson-footer #feedbackNext { width: 100%; min-height: 58px; 
 #view-progress .panels { gap: 12px; }
 #view-progress .panel { padding: 18px; }
 .stat-list div { padding: 8px 0; }
+
+/* ---------- Snowy 6: clearly winding path + course-first desktop start ---------- */
+html, body { overflow-x: clip; }
+.path-trail { max-width: 560px; overflow: visible; }
+.path-trail::before { display: none; }
+.trail-row { margin-bottom: 34px; }
+.trail-link { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; z-index: 0; }
+.trail-link path { fill: none; stroke: rgba(185, 14, 46, .55); stroke-width: 3; stroke-linecap: round; }
+.trail-node { z-index: 1; }
+@media (max-width: 640px) {
+  .trail-node .node-disc { width: 76px; height: 76px; }
+  .node-caption { max-width: 170px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trail-link path { stroke: rgba(255, 255, 255, .28); }
+}
+
+/* Desktop also starts with the course; practice details stay behind the same toggle as mobile. */
+#view-learn { display: flex; flex-direction: column; }
+#path { order: 2; width: 100%; }
+.practice-modes { order: 3; }
+.learn-more { order: 4; display: block; text-align: center; margin: 10px 0 22px; }
+body:not(.show-practice) .hero,
+body:not(.show-practice) .practice-modes { display: none; }
+body.show-practice .hero { display: grid; }
+body.show-practice .practice-modes { display: grid; }
+body.show-practice .learn-more { order: 4; }
+.unit:first-child { margin-top: 26px; }
