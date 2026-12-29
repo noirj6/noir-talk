@@ -431,6 +431,134 @@ function speak(text, rate = 0.92, onend = null) {
 function normText(s) {
   return (s || '').normalize('NFKC').toLowerCase().replace(/[\p{P}\p{S}]/gu, '').replace(/\s+/g, ' ').trim();
 }
+
+/* ---------- Speaking exercise (free practice, real microphone) ---------- */
+let speakRecognition = null;
+function speakSupported() {
+  return !!(window.SpeechRecognition || window.webkitSpeechRecognition);
+}
+function setSpeakResult(text, state) {
+  const el = $('#speakResult');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('is-ok', state === 'ok');
+  el.classList.toggle('is-retry', state === 'retry');
+}
+function stopSpeakingListen() {
+  if (speakRecognition) {
+    try { speakRecognition.onresult = null; speakRecognition.onerror = null; speakRecognition.onend = null; speakRecognition.stop(); } catch { /* already stopped */ }
+    speakRecognition = null;
+  }
+  const btn = $('#speakMicBtn');
+  if (btn) { btn.classList.remove('is-listening'); btn.textContent = '🎙 Tap & speak'; btn.disabled = false; }
+}
+function startSpeaking(q) {
+  const target = (q && (q.speakText || q.answerText || q.answer)) || '';
+  if (!target) return;
+  const btn = $('#speakMicBtn');
+  const note = $('#speakNote');
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) {
+    // No speech recognition in this browser: honest Beta fallback that still
+    // works — listen to the voice, say it aloud yourself, then tap again.
+    setSpeakResult(`Beta: this browser cannot check your voice. Listen once more, then say “${target}” aloud yourself.`, 'retry');
+    if (note) note.textContent = 'Tip: open NOIR Talk in Chrome on Android for voice checking. Listening and repeating aloud still trains you here.';
+    speak(target);
+    return;
+  }
+  stopSpeakingListen();
+  let rec;
+  try {
+    rec = new SR();
+  } catch {
+    setSpeakResult('Speaking could not start here. Listen and repeat aloud instead.', 'retry');
+    return;
+  }
+  speakRecognition = rec;
+  rec.lang = SPEECH_CODES[currentCourse.code] || 'en-US';
+  rec.interimResults = false;
+  rec.maxAlternatives = 1;
+  if (btn) { btn.classList.add('is-listening'); btn.textContent = '● Listening… tap to stop'; btn.disabled = false; }
+  setSpeakResult('Listening… say it now.', '');
+  if (note) note.textContent = 'Your browser will ask for microphone permission once. Nothing is recorded or sent by NOIR Talk.';
+  btn && btn.addEventListener('click', function stopOnce() {
+    btn.removeEventListener('click', stopOnce);
+    try { rec.stop(); } catch { /* noop */ }
+  });
+  rec.onresult = (e) => {
+    const heard = ((e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '').trim();
+    const ok = !!heard && normText(heard) === normText(target);
+    if (ok) {
+      setSpeakResult(`✓ Yes! You said: “${heard}” — that matches. Well spoken.`, 'ok');
+    } else if (heard) {
+      setSpeakResult(`Heard: “${heard}”. Target: “${target}”. Listen once more and try again.`, 'retry');
+    } else {
+      setSpeakResult('Nothing heard. Tap the microphone and say it clearly.', 'retry');
+    }
+  };
+  rec.onerror = (e) => {
+    const err = (e && e.error) || '';
+    if (err === 'not-allowed' || err === 'service-not-allowed') {
+      setSpeakResult('Microphone permission was blocked. Allow microphone access for this site in your browser settings, then tap again.', 'retry');
+    } else if (err === 'no-speech') {
+      setSpeakResult('Nothing heard. Tap the microphone and say it clearly.', 'retry');
+    } else if (err === 'audio-capture') {
+      setSpeakResult('No microphone found. Listen and repeat aloud instead.', 'retry');
+    } else if (err === 'network') {
+      setSpeakResult('Voice checking needs internet in this browser. Listen and repeat aloud, then try again.', 'retry');
+    } else {
+      setSpeakResult('Listening stopped. Tap the microphone to try again.', 'retry');
+    }
+  };
+  rec.onend = () => {
+    if (speakRecognition === rec) speakRecognition = null;
+    if (btn) { btn.classList.remove('is-listening'); btn.textContent = '🎙 Tap & speak'; }
+    const res = $('#speakResult');
+    if (res && res.textContent === 'Listening… say it now.') setSpeakResult('Finished listening. Tap the microphone to try again.', 'retry');
+  };
+  try {
+    rec.start();
+  } catch {
+    speakRecognition = null;
+    if (btn) { btn.classList.remove('is-listening'); btn.textContent = '🎙 Tap & speak'; }
+    setSpeakResult('Speaking could not start here. Listen and repeat aloud instead.', 'retry');
+  }
+}
+function wireSpeaking(q) {
+  stopSpeakingListen();
+  const area = $('#speakArea');
+  if (!area) return;
+  area.hidden = false;
+  const target = (q && (q.speakText || q.answerText || q.answer)) || '';
+  const label = $('#speakTargetLabel');
+  const targetEl = $('#speakTarget');
+  const meaningEl = $('#speakMeaning');
+  const note = $('#speakNote');
+  const listenBtn = $('#speakListenBtn');
+  const micBtn = $('#speakMicBtn');
+  if (label) label.textContent = q.kind === 'dictation' ? 'Listen, then say it aloud' : `Say it aloud — ${currentCourse.name}`;
+  if (targetEl) targetEl.textContent = target;
+  if (meaningEl) meaningEl.textContent = q.kind === 'build' ? (q.prompt || '') : (q.gloss || '');
+  setSpeakResult('', '');
+  if (note) note.textContent = speakSupported()
+    ? 'Tap the microphone, allow access once if asked, and say the phrase. You get instant feedback.'
+    : 'Beta: this browser has no voice checking. Listen, then say it aloud yourself.';
+  if (listenBtn) {
+    listenBtn.onclick = () => {
+      stopSpeakingListen();
+      speak(target);
+      setSpeakResult('Listen… now tap the microphone and say it.', '');
+    };
+  }
+  if (micBtn) {
+    micBtn.onclick = () => {
+      if (speakRecognition) { stopSpeakingListen(); setSpeakResult('Stopped. Tap again when ready.', 'retry'); return; }
+      startSpeaking(q);
+    };
+  }
+  const hint = $('#answerHint');
+  if (hint && q.kind !== 'dictation') hint.textContent = 'Answer above, or tap “Tap & speak” and say it aloud.';
+}
 function shuffle(arr) {
   const a = [...arr];
   for (let i = a.length - 1; i > 0; i--) {
@@ -972,6 +1100,10 @@ function renderQuestion() {
     setAnswerHint('Tap the tiles in the right order, then tap Check answer.');
     renderBuild(q);
   }
+  // Free speaking practice on every question: always available before and
+  // after checking (never locked by a first miss). The learner can listen
+  // and speak into the microphone right inside the exercise.
+  wireSpeaking(q);
 }
 
 function renderBuild(q) {
@@ -1114,16 +1246,54 @@ function checkAnswer() {
   phraseEl.classList.toggle('is-hidden-phrase', firstMiss);
   phraseEl.setAttribute('aria-hidden', firstMiss ? 'true' : 'false');
   const speakBtnEl = $('#practiceSpeak');
-  speakBtnEl.disabled = firstMiss;
-  speakBtnEl.title = firstMiss ? 'Available after your next try' : '';
-  speakBtnEl.onclick = () => { if (!firstMiss) speak(q.speakText); };
+  // Listening stays available on a first miss too (audio only, no text shown).
+  speakBtnEl.disabled = false;
+  speakBtnEl.title = firstMiss ? 'Listen — the text stays hidden until your next try' : '';
+  speakBtnEl.onclick = () => speak(q.speakText);
   const micBtn = $('#practiceMic');
   const micOut = $('#practiceResult');
   if (micOut) micOut.textContent = '';
   if (micBtn) {
-    // First miss: mic practice would reveal the target phrase, so keep it off.
-    if (firstMiss) { micBtn.disabled = true; micBtn.title = 'Available after your next try'; micBtn.onclick = null; }
+    // Speaking stays a free exercise — never locked. On a first miss the
+    // buttons stay enabled, but they never show the target phrase: listening
+    // plays audio only (no text) and the mic compares against the hidden
+    // target without printing it. The phrase text itself only appears after
+    // a correct answer or the second miss.
+    if (firstMiss) {
+      micBtn.disabled = false;
+      micBtn.title = 'Say it aloud — your answer stays hidden until your next try';
+      micBtn.textContent = '🎙 Say it aloud';
+      micBtn.onclick = () => {
+        const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (!SR) {
+          if (micOut) micOut.textContent = 'Beta: this browser cannot check your voice. Listen once more, then say it aloud yourself — your answer stays hidden until your next try.';
+          speak(q.speakText);
+          return;
+        }
+        if (micOut) micOut.textContent = 'Listening… say your answer now.';
+        const rec = new SR();
+        rec.lang = SPEECH_CODES[currentCourse.code] || 'en-US';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        rec.onresult = (e) => {
+          const heard = (e.results[0][0].transcript || '').trim();
+          const match = !!heard && normText(heard) === normText(q.speakText);
+          if (micOut) micOut.textContent = match
+            ? `✓ Heard: “${heard}” — that matches. Well spoken.`
+            : heard ? `Heard: “${heard}”. Not quite yet — listen again and try once more.` : 'Nothing heard. Tap again and say it clearly.';
+        };
+        rec.onerror = (e) => {
+          const err = (e && e.error) || '';
+          if (micOut) micOut.textContent = (err === 'not-allowed' || err === 'service-not-allowed')
+            ? 'Microphone permission was blocked. Allow microphone access for this site, then tap again.'
+            : 'Microphone did not hear anything. Allow mic access and try again — or just repeat aloud after listening.';
+        };
+        rec.onend = () => { if (micOut && micOut.textContent === 'Listening… say your answer now.') micOut.textContent = 'Finished listening. Tap the mic to try again.'; };
+        try { rec.start(); } catch { if (micOut) micOut.textContent = 'Could not start the microphone here. Listening and repeating aloud still works.'; }
+      };
+    }
     else {
+    micBtn.textContent = '🎙 Say it (Beta)';
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!SR) {
       micBtn.disabled = false;
@@ -1157,7 +1327,34 @@ function checkAnswer() {
   }
   const shadowBtn = $('#practiceShadow');
   if (shadowBtn) {
-    if (firstMiss) { shadowBtn.disabled = true; shadowBtn.title = 'Available after your next try'; shadowBtn.onclick = null; }
+    if (firstMiss) {
+      // Shadow stays available (audio passes only); the phrase text stays
+      // hidden the whole time so nothing is given away on a first miss.
+      shadowBtn.disabled = false;
+      shadowBtn.title = 'Shadow practice — text stays hidden until your next try';
+      shadowBtn.onclick = () => {
+        const phrase = q.speakText;
+        const passes = [
+          { rate: 0.75, label: 'Shadow 1/3 — slow. Listen and repeat aloud.' },
+          { rate: 1.0, label: 'Shadow 2/3 — normal speed. Repeat aloud.' },
+          { rate: 1.0, label: 'Shadow 3/3 — from memory. Say it without looking.' },
+        ];
+        let i = 0;
+        const playPass = () => {
+          if (i >= passes.length) {
+            if (micOut) micOut.textContent = 'Shadowing done — that counts as speaking practice. (Beta: device voice, not a native speaker.)';
+            return;
+          }
+          const pass = passes[i];
+          phraseEl.classList.add('is-hidden-phrase');
+          phraseEl.textContent = '';
+          if (micOut) micOut.textContent = pass.label;
+          const started = speak(phrase, pass.rate, () => { i++; setTimeout(playPass, 450); });
+          if (!started) { i++; setTimeout(playPass, 1200); }
+        };
+        playPass();
+      };
+    }
     else {
     shadowBtn.onclick = () => {
       const phrase = q.speakText;
@@ -1265,6 +1462,7 @@ function finishLesson() {
 }
 
 function leaveLesson() {
+  stopSpeakingListen();
   lesson = null;
   $('#lessonView').hidden = true;
   $('#mainView').hidden = false;

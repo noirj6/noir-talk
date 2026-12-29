@@ -264,6 +264,17 @@
           <input id="dictationInput" class="dictation-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Listen first, then type…">
           <p class="build-hint">Hear it → type it → check → hear it again and say it aloud.</p>
         </div>
+        <div id="speakArea" class="speak-area" hidden>
+          <p class="speak-target-label" id="speakTargetLabel">Listen, then say it aloud</p>
+          <p class="speak-target" id="speakTarget" dir="auto"></p>
+          <p class="speak-meaning" id="speakMeaning"></p>
+          <div class="speak-actions">
+            <button type="button" class="button button--ghost speak-listen" id="speakListenBtn">🔊 Listen</button>
+            <button type="button" class="button button--primary speak-mic" id="speakMicBtn">🎙 Tap &amp; speak</button>
+          </div>
+          <p class="speak-result" id="speakResult" role="status" aria-live="polite"></p>
+          <p class="speak-note" id="speakNote"></p>
+        </div>
         <p class="answer-hint" id="answerHint" aria-live="polite"></p>
       </div>
 
