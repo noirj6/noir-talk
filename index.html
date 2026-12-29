@@ -21,11 +21,11 @@
         <p class="onboard-eyebrow">House two · The NOIR family</p>
         <h1 id="authTitle">Create your account</h1>
         <p class="onboard-copy" id="authCopy">Create an account with your e-mail and a password. Your progress is saved on this device.</p>
-        <div class="onboard-provider-options" role="radiogroup" aria-label="Choose how to continue">
-          <button type="button" class="onboard-signin" id="providerApple" role="radio" aria-checked="false"><span class="onboard-signin-text"><strong>Apple / iCloud</strong><small>Continue with your Apple e-mail on this device.</small></span></button>
-          <button type="button" class="onboard-signin is-selected" id="providerGoogle" role="radio" aria-checked="true"><span class="onboard-signin-text"><strong>Google / E-Mail</strong><small>Continue with e-mail and password on this device.</small></span></button>
+        <div class="provider-options" role="radiogroup" aria-label="Choose how to continue">
+          <button type="button" class="provider-card is-selected" id="methodGoogle" role="radio" aria-checked="true"><span class="provider-icon" aria-hidden="true">G</span><span class="provider-text"><strong>Google / Email</strong><small>Continue with e-mail and a password you choose here.</small></span></button>
+          <button type="button" class="provider-card" id="methodApple" role="radio" aria-checked="false"><span class="provider-icon" aria-hidden="true">&#63743;</span><span class="provider-text"><strong>Apple / iCloud</strong><small>Continue with your Apple ID e-mail — no Apple password in this app.</small></span></button>
         </div>
-        <p class="onboard-copy onboard-provider-note">NOIR Talk runs without a server, so both options create a local account on this device with e-mail + password. No real Apple or Google account is connected, and nothing is sent anywhere.</p>
+        <p class="provider-note" id="providerNote">Local demo on this device: no real Google or Apple account is connected and nothing is sent. GitHub Pages has no server.</p>
         <div class="onboard-signin-options" role="radiogroup" aria-label="Log in or create an account">
           <button type="button" class="onboard-signin is-selected" id="modeSignup" role="radio" aria-checked="true"><span class="onboard-signin-text"><strong>Create account</strong><small>New here? Start with e-mail and password.</small></span></button>
           <button type="button" class="onboard-signin" id="modeLogin" role="radio" aria-checked="false"><span class="onboard-signin-text"><strong>Log in</strong><small>Already have an account on this device.</small></span></button>
@@ -33,20 +33,22 @@
         <label class="onboard-label" for="onboardEmail">E-mail address</label>
         <input class="onboard-input" id="onboardEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
         <p class="onboard-error" id="emailError" role="alert" hidden>Please enter a valid e-mail address, like name@example.com.</p>
-        <label class="onboard-label onboard-password-label" for="onboardPassword">Password</label>
-        <div class="password-wrap">
-          <input class="onboard-input" id="onboardPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters" aria-describedby="passwordNote">
-          <button type="button" class="password-toggle" id="passwordToggle" aria-pressed="false" aria-label="Show password">Show</button>
-        </div>
-        <p class="onboard-safety" id="passwordNote">Use a password for this app — never reuse your real Google or Apple password here.</p>
-        <p class="onboard-error" id="passwordError" role="alert" hidden>Your password needs at least 8 characters.</p>
-        <div id="passwordConfirmBlock">
-          <label class="onboard-label onboard-password-label" for="onboardPasswordConfirm">Repeat password</label>
+        <div id="passwordFields">
+          <label class="onboard-label onboard-password-label" for="onboardPassword">Password</label>
           <div class="password-wrap">
-            <input class="onboard-input" id="onboardPasswordConfirm" type="password" autocomplete="new-password" placeholder="Type the same password again">
-            <button type="button" class="password-toggle" id="passwordConfirmToggle" aria-pressed="false" aria-label="Show repeated password">Show</button>
+            <input class="onboard-input" id="onboardPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters" aria-describedby="passwordNote">
+            <button type="button" class="password-toggle" id="passwordToggle" aria-pressed="false" aria-label="Show password">Show</button>
           </div>
-          <p class="onboard-error" id="passwordConfirmError" role="alert" hidden>The passwords do not match. Type the same password twice.</p>
+          <p class="onboard-safety" id="passwordNote">Use a password for this app — never reuse your real Google or Apple password here.</p>
+          <p class="onboard-error" id="passwordError" role="alert" hidden>Your password needs at least 8 characters.</p>
+          <div id="passwordConfirmBlock">
+            <label class="onboard-label onboard-password-label" for="onboardPasswordConfirm">Repeat password</label>
+            <div class="password-wrap">
+              <input class="onboard-input" id="onboardPasswordConfirm" type="password" autocomplete="new-password" placeholder="Type the same password again">
+              <button type="button" class="password-toggle" id="passwordConfirmToggle" aria-pressed="false" aria-label="Show repeated password">Show</button>
+            </div>
+            <p class="onboard-error" id="passwordConfirmError" role="alert" hidden>The passwords do not match. Type the same password twice.</p>
+          </div>
         </div>
         <p class="onboard-error" id="authError" role="alert" hidden></p>
         <button class="button button--primary onboard-cta" id="onboardContinue" type="button">Create account</button>
@@ -130,14 +132,9 @@
         <div class="learn-head">
           <p class="eyebrow">Your course</p>
           <h1 id="learnTitle">Spanish</h1>
+          <p class="learn-progress-line" id="learnProgressLine">Lesson 1 is open. Finish it to unlock the next one.</p>
         </div>
         <div id="path"></div>
-        <div class="learn-extra-actions">
-          <button class="button button--primary" id="continueBtn" type="button">Start today’s shadow</button>
-          <button class="button button--ghost" id="openDictation" type="button">Dictation</button>
-          <button class="button button--ghost" id="openScene" type="button">Scene</button>
-          <button class="button button--ghost" id="openReview" type="button">Review</button>
-        </div>
       </section>
 
       <!-- ============ WORDS VIEW ============ -->
@@ -270,7 +267,7 @@
         </div>
         <div id="speakArea" class="speak-area" hidden>
           <p class="speak-target-label" id="speakTargetLabel">Listen, then say it aloud</p>
-          <p class="speak-target" id="speakTarget" dir="auto"></p>
+          <p class="speak-target is-hidden-phrase" id="speakTarget" dir="auto" aria-hidden="true"></p>
           <p class="speak-meaning" id="speakMeaning"></p>
           <div class="speak-actions">
             <button type="button" class="button button--ghost speak-listen" id="speakListenBtn">🔊 Listen</button>

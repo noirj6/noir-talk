@@ -491,7 +491,7 @@ function startSpeaking(q) {
     if (ok) {
       setSpeakResult(`✓ Yes! You said: “${heard}” — that matches. Well spoken.`, 'ok');
     } else if (heard) {
-      setSpeakResult(`Heard: “${heard}”. Listen once more and try again.`, 'retry');
+      setSpeakResult(`Heard: “${heard}”. Not quite yet — listen once more and try again.`, 'retry');
     } else {
       setSpeakResult('Nothing heard. Tap the microphone and say it clearly.', 'retry');
     }
@@ -543,7 +543,7 @@ function wireSpeaking(q) {
   // The phrase text appears later in the feedback card after a correct
   // answer or the second miss.
   if (targetEl) { targetEl.textContent = ''; targetEl.classList.add('is-hidden-phrase'); targetEl.setAttribute('aria-hidden', 'true'); }
-  if (meaningEl) meaningEl.textContent = q.kind === 'build' ? (q.prompt || '') : (q.gloss || '');
+  if (meaningEl) meaningEl.textContent = '';
   setSpeakResult('', '');
   if (note) note.textContent = speakSupported()
     ? 'Tap the microphone, allow access once if asked, and say the phrase. You get instant feedback.'
@@ -552,7 +552,7 @@ function wireSpeaking(q) {
     listenBtn.onclick = () => {
       stopSpeakingListen();
       speak(target);
-      setSpeakResult('Listen… now tap the microphone and say it.', '');
+      setSpeakResult('Listen… now tap the microphone and say it aloud yourself.', '');
     };
   }
   if (micBtn) {
@@ -563,6 +563,14 @@ function wireSpeaking(q) {
   }
   const hint = $('#answerHint');
   if (hint && q.kind !== 'dictation') hint.textContent = 'Answer above, or tap “Tap & speak” and say it aloud.';
+}
+
+// Reveal the speaking target only after a correct answer or the second miss.
+function revealSpeakingTarget() {
+  const targetEl = $('#speakTarget');
+  if (!targetEl) return;
+  targetEl.classList.remove('is-hidden-phrase');
+  targetEl.setAttribute('aria-hidden', 'false');
 }
 function shuffle(arr) {
   const a = [...arr];
@@ -935,9 +943,9 @@ function startLesson(lessonId) {
   document.body.classList.add('is-in-lesson');
   document.documentElement.classList.add('is-in-lesson');
   window.scrollTo({ top: 0 });
-  // Direct start: tapping a path node opens the first question immediately
-  // (no intro gate on mobile). The word list remains on the intro screen
-  // markup but no longer blocks the exercise.
+  // Direct start: one tap on the path node opens the first question
+  // immediately (no intro gate). The word list stays in the Words tab and
+  // must never block the first tap.
   renderQuestion();
 }
 
@@ -984,31 +992,8 @@ function setAnswerHint(text) {
 function renderQuestion() {
   $('#lessonView').classList.remove('feedback-open');
   $('#lessonIntro').hidden = true;
-  if (lesson.showTip && lesson.index === 0 && lesson.data.tip) {
-    lesson.showTip = false;
-    $('#lessonBar').style.width = '0%';
-    $('#lessonTrack').setAttribute('aria-valuenow', 0);
-    $('#lessonCount').textContent = `1 / ${lesson.questions.length}`;
-    const firstQ = lesson.questions[0];
-    $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title} · +${Math.max(0, state.xp - (typeof lesson.xpStart === 'number' ? lesson.xpStart : state.xp))} XP` + (firstQ && firstQ.review ? ' · Review first' : '');
-    $('#lessonIntro').hidden = true;
-    $('#questionArea').hidden = false;
-    $('#lessonComplete').hidden = true;
-    $('#lessonFooter').hidden = false;
-    $('#feedback').hidden = true;
-    $('#dictationArea').hidden = true;
-    $('#checkBtn').hidden = false;
-    $('#checkBtn').disabled = false;
-    $('#checkBtn').textContent = 'Start';
-    $('#questionKind').textContent = 'Before you begin';
-    $('#questionPrompt').textContent = lesson.data.tip;
-    $('#speakBtn').hidden = true;
-    $('#choiceList').hidden = true;
-    $('#choiceList').innerHTML = '';
-    $('#buildArea').hidden = true;
-    lesson.tipScreen = true;
-    return;
-  }
+  // No tip screen before the first exercise: one tap on the path starts
+  // practising immediately.
   lesson.tipScreen = false;
   $('#lessonIntro').hidden = true;
   $('#checkBtn').textContent = 'Check answer';
@@ -1257,6 +1242,9 @@ function checkAnswer() {
   phraseEl.textContent = firstMiss ? '' : q.speakText;
   phraseEl.classList.toggle('is-hidden-phrase', firstMiss);
   phraseEl.setAttribute('aria-hidden', firstMiss ? 'true' : 'false');
+  // Same rule for the free speaking area: the target text appears only
+  // after a correct answer or the second miss — never before answering.
+  if (!firstMiss) revealSpeakingTarget();
   const speakBtnEl = $('#practiceSpeak');
   // Listening stays available on a first miss too (audio only, no text shown).
   speakBtnEl.disabled = false;
@@ -1501,7 +1489,7 @@ function finishDailySession(xp) {
 function todayPhrases() {
   return trainingForToday().words.slice(0, 5).map(([es,en]) => ({ es,en }));
 }
-$('#continueBtn').addEventListener('click', () => {
+$('#continueBtn')?.addEventListener('click', () => {
   window.NoirShadow.open({ course: currentCourse, phrases: todayPhrases(), onComplete: (result) => {
     state.spokenSeconds += Math.max(0, Number(result.secondsSpoken) || 0);
     state.recallCount += Math.max(0, Number(result.recallCount) || 0);
@@ -1511,14 +1499,14 @@ $('#continueBtn').addEventListener('click', () => {
     finishDailySession(xp);
   }});
 });
-$('#openDictation').addEventListener('click', () => {
+$('#openDictation')?.addEventListener('click', () => {
   window.NoirDictation.open({ course: currentCourse, phrases: todayPhrases(),
     onMistake: (data) => window.NoirReview.recordMistake(data),
     onComplete: (result) => finishDailySession(Math.max(0, Number(result.correct) || 0) * 10)
   });
 });
-$('#openScene').addEventListener('click', () => window.NoirScene.open());
-$('#openReview').addEventListener('click', () => window.NoirReview.open({ course: currentCourse }));
+$('#openScene')?.addEventListener('click', () => window.NoirScene.open());
+$('#openReview')?.addEventListener('click', () => window.NoirReview.open({ course: currentCourse }));
 $('#introStart').addEventListener('click', renderQuestion);
 $('#checkBtn').addEventListener('click', checkAnswer);
 $('#feedbackNext').addEventListener('click', nextQuestion);
@@ -1621,8 +1609,13 @@ function setAuthMode(mode) {
   if (copy) copy.textContent = signup
     ? 'Create an account with your e-mail and a password. Your progress is saved on this device.'
     : 'Log in with the e-mail and password you created on this device.';
+  if (onboardDraft.method === 'apple') {
+    if (copy) copy.textContent = signup
+      ? 'Continue with your Apple ID e-mail. No Apple password is asked or stored in this app.'
+      : 'Log in with the Apple ID e-mail you used on this device. No Apple password is asked here.';
+  }
   const confirmBlock = $('#passwordConfirmBlock');
-  if (confirmBlock) confirmBlock.hidden = !signup;
+  if (confirmBlock) confirmBlock.hidden = !signup || onboardDraft.method === 'apple';
   const su = $('#modeSignup');
   const li = $('#modeLogin');
   if (su) { su.classList.toggle('is-selected', signup); su.setAttribute('aria-checked', String(signup)); }
@@ -1630,6 +1623,22 @@ function setAuthMode(mode) {
   const err = $('#authError');
   if (err) err.hidden = true;
   setOnboardBusy(false);
+}
+
+function setAuthMethod(method) {
+  onboardDraft.method = method;
+  const apple = method === 'apple';
+  const g = $('#methodGoogle');
+  const a = $('#methodApple');
+  if (g) { g.classList.toggle('is-selected', !apple); g.setAttribute('aria-checked', String(!apple)); }
+  if (a) { a.classList.toggle('is-selected', apple); a.setAttribute('aria-checked', String(apple)); }
+  const fields = $('#passwordFields');
+  if (fields) fields.hidden = apple;
+  const note = $('#providerNote');
+  if (note) note.textContent = apple
+    ? 'Local demo on this device: your Apple ID e-mail is only checked and saved locally. No Apple account is connected, no Apple password is asked, and nothing is sent.'
+    : 'Local demo on this device: no real Google or Apple account is connected and nothing is sent. GitHub Pages has no server.';
+  setAuthMode(onboardDraft.mode);
 }
 function onboardShow(step) {
   ONBOARD_STEPS.forEach((s) => {
@@ -1712,22 +1721,9 @@ function initOnboarding() {
   }
   $('#modeSignup')?.addEventListener('click', () => setAuthMode('signup'));
   $('#modeLogin')?.addEventListener('click', () => setAuthMode('login'));
-  // Provider choice (Apple/iCloud vs Google/E-Mail): on this server-free
-  // site both lead to the same honest local e-mail + password account.
-  // No real Apple/Google sign-in, no code step, nothing is sent.
-  const setProvider = (provider) => {
-    onboardDraft.method = provider;
-    const apple = $('#providerApple');
-    const google = $('#providerGoogle');
-    if (apple) { apple.classList.toggle('is-selected', provider === 'apple'); apple.setAttribute('aria-checked', String(provider === 'apple')); }
-    if (google) { google.classList.toggle('is-selected', provider === 'google'); google.setAttribute('aria-checked', String(provider === 'google')); }
-    const copy = $('#authCopy');
-    if (copy) copy.textContent = provider === 'apple'
-      ? 'Continue with your Apple / iCloud e-mail and a password for this app. Your progress is saved on this device.'
-      : 'Create an account with your e-mail and a password. Your progress is saved on this device.';
-  };
-  $('#providerApple')?.addEventListener('click', () => setProvider('apple'));
-  $('#providerGoogle')?.addEventListener('click', () => setProvider('google'));
+  // Provider choice cards (Apple/iCloud vs Google/Email) at the top.
+  $('#methodGoogle')?.addEventListener('click', () => setAuthMethod('google'));
+  $('#methodApple')?.addEventListener('click', () => setAuthMethod('apple'));
   const wirePasswordToggle = (inputId, buttonId) => {
     const input = $(inputId);
     const btn = $(buttonId);
@@ -1773,6 +1769,32 @@ function initOnboarding() {
     if (!validEmail(email)) {
       if (emailError) emailError.hidden = false;
       emailInput?.focus({ preventScroll: true });
+      return;
+    }
+    const apple = onboardDraft.method === 'apple';
+    if (apple) {
+      // Apple/iCloud path: only the e-mail is checked locally. No Apple
+      // password is ever asked, and no real Apple account is connected
+      // (GitHub Pages has no server). A local marker account is created so
+      // progress stays tied to this e-mail on this device.
+      const accounts = loadAccounts();
+      const existingApple = accounts[email];
+      if (signup && existingApple) {
+        showAuthError('This e-mail already has an account on this device. Switch to “Log in”.', emailInput);
+        return;
+      }
+      if (!signup && !existingApple) {
+        showAuthError('No account with this e-mail on this device yet. Create one first.', emailInput);
+        return;
+      }
+      if (!existingApple) {
+        accounts[email] = { method: 'apple', email, hash: '', createdAt: todayKey() };
+        saveAccounts(accounts);
+      }
+      onboardDraft.email = email;
+      activateAccountState(email, 'apple');
+      if (state.profile && state.profile.why) onboardFinish();
+      else onboardShow('why');
       return;
     }
     const pw = password?.value || '';
@@ -1855,7 +1877,7 @@ function initOnboarding() {
     if (btn) btn.disabled = false;
   });
   $('#languageContinue')?.addEventListener('click', onboardFinish);
-  setAuthMode('signup');
+  setAuthMethod('google');
   onboardShow('account');
 }
 initOnboarding();
