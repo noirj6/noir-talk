@@ -262,3 +262,8 @@ button:disabled { opacity: .45; cursor: not-allowed; }
 @keyframes soft-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
 @media (max-width: 640px) { .topbar { flex-wrap: wrap; } .language-select { order: 3; width: 100%; } .language-select select { width: 100%; max-width: 100%; } .top-stats { margin-left: auto; } }
 @media (prefers-reduced-motion: reduce) { .view:not([hidden]), #lessonView:not([hidden]) { animation: none; } }
+@media (max-width: 640px) {
+  .brand-sub { display: inline; font-size: 9px; margin-left: 5px; letter-spacing: .18em; }
+  .top-stats { gap: 4px; }
+  .stat-pill { padding: 0 8px; }
+}
