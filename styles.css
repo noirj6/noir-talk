@@ -403,3 +403,7 @@ body.show-practice .learn-more { order: 4; }
 @media (max-width: 640px) {
   .family-nav { margin-left: 0; width: 100%; }
 }
+/* Mobile inputs at 16px so focus does not trigger automatic zoom. */
+#dictationInput,
+.noir-dictation__answer { font-size: 16px; }
+.learn-more .button { min-height: 44px; }
