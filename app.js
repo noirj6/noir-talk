@@ -554,7 +554,7 @@ function wireSpeaking(q) {
   if (meaningEl) meaningEl.textContent = '';
   setSpeakResult('', '');
   if (note) note.textContent = speakSupported()
-    ? 'Tap the microphone, allow access once if asked, and say the phrase. You get instant feedback.'
+    ? 'Tap the microphone, allow access once if asked, and say it aloud. You get instant feedback.'
     : 'Beta: this browser has no voice checking. Listen, then say it aloud yourself.';
   if (listenBtn) {
     listenBtn.onclick = () => {
@@ -1756,13 +1756,18 @@ function initOnboarding() {
   };
   wirePasswordToggle('#onboardPassword', '#passwordToggle');
   wirePasswordToggle('#onboardPasswordConfirm', '#passwordConfirmToggle');
-  ['#onboardEmail', '#onboardPassword', '#onboardPasswordConfirm'].forEach((sel) => {
+  // Clear only the touched field's own error while typing (a real app
+  // keeps the other messages until their fields are fixed).
+  const fieldErrors = {
+    '#onboardEmail': ['#emailError', '#authError'],
+    '#onboardPassword': ['#passwordError', '#passwordConfirmError', '#authError'],
+    '#onboardPasswordConfirm': ['#passwordConfirmError', '#authError'],
+  };
+  Object.entries(fieldErrors).forEach(([sel, ids]) => {
     const el = $(sel);
     if (!el) return;
     el.addEventListener('input', () => {
-      ['#emailError', '#passwordError', '#passwordConfirmError', '#authError'].forEach((id) => {
-        const e2 = $(id); if (e2) e2.hidden = true;
-      });
+      ids.forEach((id) => { const e2 = $(id); if (e2) e2.hidden = true; });
     });
   });
   const continueDemo = async () => {
@@ -1792,10 +1797,45 @@ function initOnboarding() {
     if (apple) {
       // Apple/iCloud path: only the e-mail is checked locally. No Apple
       // password is ever asked, and no real Apple account is connected
-      // (GitHub Pages has no server). A local marker account is created so
-      // progress stays tied to this e-mail on this device.
+      // (GitHub Pages has no server). One account per e-mail: if this
+      // e-mail already has a password account, the local app password is
+      // required first (the Apple card only re-labels the account).
       const accounts = loadAccounts();
       const existingApple = accounts[email];
+      if (existingApple && existingApple.hash) {
+        // Show the password fields now (they were hidden for Apple) so the
+        // learner can type the local password for this account.
+        const fieldsNow = $('#passwordFields');
+        if (fieldsNow) fieldsNow.hidden = false;
+        const pwNow = password?.value || '';
+        if (pwNow.length < 8) {
+          if (passwordError) passwordError.hidden = false;
+          password?.focus({ preventScroll: true });
+          return;
+        }
+        setOnboardBusy(true, 'Checking…');
+        try {
+          const h = await hashPassword(email, pwNow);
+          if (h !== existingApple.hash) {
+            setOnboardBusy(false);
+            showAuthError('Wrong password for this e-mail. Try again.', password);
+            return;
+          }
+        } catch {
+          setOnboardBusy(false);
+          showAuthError('Something went wrong. Please try again.', password);
+          return;
+        }
+        setOnboardBusy(false);
+        if (password) password.value = '';
+        accounts[email] = { ...existingApple, method: 'apple' };
+        saveAccounts(accounts);
+        onboardDraft.email = email;
+        activateAccountState(email, 'apple');
+        if (state.profile && state.profile.why) onboardFinish();
+        else onboardShow('why');
+        return;
+      }
       if (signup && existingApple) {
         showAuthError('This e-mail already has an account on this device. Switch to “Log in”.', emailInput);
         return;
@@ -1868,7 +1908,13 @@ function initOnboarding() {
     }
   };
   $('#onboardContinue')?.addEventListener('click', continueDemo);
+  $('#onboardEmail')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') continueDemo();
+  });
   $('#onboardPassword')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') continueDemo();
+  });
+  $('#onboardPasswordConfirm')?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') continueDemo();
   });
   $('#onboardPasswordConfirm')?.addEventListener('keydown', (e) => {

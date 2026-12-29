@@ -542,6 +542,17 @@ body.is-onboarding { overflow: hidden; }
 .speak-result.is-retry { color: #ffb3c0; }
 .speak-note { margin: 6px 0 0; color: var(--subtle); font-size: 12px; line-height: 1.55; }
 @media (max-width: 640px) {
+  /* Signup stays compact on phones: the Create/Log in button is reachable
+     without scrolling even with the keyboard open. */
+  .onboard-card { padding: 22px 18px 20px; }
+  .onboard-progress { margin: 14px 0 18px; }
+  .onboard-copy { margin-bottom: 14px; }
+  .provider-card { min-height: 56px; padding: 10px 14px; }
+  .onboard-signin-options { margin-bottom: 12px; }
+  .onboard-signin { min-height: 52px; padding: 10px 14px; }
+  .onboard-input { min-height: 50px; }
+  .onboard-cta { min-height: 52px; }
+  .onboard-fine { margin-top: 10px; }
   .speak-actions { flex-direction: column; }
   .speak-actions .button { width: 100%; flex: none; }
   .speak-target { font-size: 27px; }
@@ -587,4 +598,12 @@ body.is-in-lesson #lessonView.feedback-open #questionArea { padding-bottom: 360p
 @media (max-width: 640px) {
   body.is-in-lesson .lesson-footer .feedback { padding: 14px 16px; gap: 10px; }
   body.is-in-lesson .lesson-footer .feedback strong { font-size: 15px; }
+}
+
+/* Button feedback: tapped controls respond instantly (mobile + desktop) */
+.button:active, .choice:active, .tile:active, .trail-node:active,
+.provider-card:active, .onboard-signin:active, .onboard-option:active,
+.speak-actions .button:active, .practice-speak:active {
+  transform: translateY(1px) scale(.985);
+  filter: brightness(1.18);
 }
