@@ -154,12 +154,73 @@ const SPANISH_UNITS = [
   },
 ];
 
+
+const ENGLISH_UNITS = [
+  { id:'en-u1', title:'Greetings & Basics', goal:'Say hello like a local',
+    desc:'The words you need in the first minute of every conversation.',
+    lessons:[
+      { id:'en-u1l1', title:'Saying hello', sub:'Greetings and polite words', tip:'In English, word order is fixed: subject first, then verb. “I am learning” = I + am + learning.',
+        words:[['hello','Hallo'],['thank you','Danke'],['please','bitte'],['good morning','Guten Morgen'],['good evening','Guten Abend'],['goodbye','Auf Wiedersehen']] },
+      { id:'en-u1l2', title:'Asking & answering', sub:'Questions and short replies', tip:'Questions often start with a helper word: Do you...? Are you...? Can you...?',
+        words:[['yes','ja'],['no','nein'],['excuse me','Entschuldigung'],['of course','natürlich'],['how are you?','wie geht es dir?'],['very well','sehr gut']] },
+      { id:'en-u1l3', title:'Names & introductions', sub:'Introduce yourself', tip:'“My name is ...” introduces you. “Nice to meet you” is the friendly standard reply.',
+        words:[['my name is…','ich heiße…'],['what is your name?','wie heißt du?'],['nice to meet you','freut mich'],['welcome','willkommen'],['see you later','bis später'],['good night','gute Nacht']] },
+    ]},
+  { id:'en-u2', title:'Everyday Words', goal:'Food, water and the little things',
+    desc:'The vocabulary of daily life — at the table, in the city, at home.',
+    lessons:[
+      { id:'en-u2l1', title:'Food & drink', sub:'At the table', tip:'“I would like ...” is the polite way to order or ask for something.',
+        words:[['water','Wasser'],['bread','Brot'],['coffee','Kaffee'],['food','Essen'],['dinner','Abendessen'],['delicious','lecker']] },
+      { id:'en-u2l2', title:'Home & things', sub:'Around the house', tip:'“The” points to one specific thing (the house). “A/an” means one of many (a book).',
+        words:[['house','Haus'],['door','Tür'],['table','Tisch'],['book','Buch'],['key','Schlüssel'],['light','Licht']] },
+      { id:'en-u2l3', title:'People', sub:'Family and friends', tip:'English verbs do not change much: I go, he goes, they go. Only he/she/it adds an -s.',
+        words:[['friend','Freund'],['family','Familie'],['brother','Bruder'],['sister','Schwester'],['teacher','Lehrer'],['boy','Junge']] },
+    ]},
+  { id:'en-u3', title:'Numbers, Time & Place', goal:'Count, plan and find your way',
+    desc:'Numbers, days and directions — practical words for real days.',
+    lessons:[
+      { id:'en-u3l1', title:'First numbers', sub:'Count out loud', tip:'English numbers group by thousands: one thousand, two thousand...',
+        words:[['one','eins'],['two','zwei'],['three','drei'],['four','vier'],['five','fünf'],['ten','zehn']] },
+      { id:'en-u3l2', title:'Days & time', sub:'Today, tomorrow, always', tip:'“Today I learn, tomorrow I practice” — adverbs of time usually go at the end or the beginning.',
+        words:[['today','heute'],['tomorrow','morgen'],['yesterday','gestern'],['now','jetzt'],['always','immer'],['never','nie']] },
+      { id:'en-u3l3', title:'Where things are', sub:'Here, there and near', tip:'“Where is ...?” + place. Answer with “It is near/far” or “on the left/right”.',
+        words:[['here','hier'],['there','dort'],['near','nah'],['far','weit'],['left','links'],['right','rechts']] },
+    ]},
+  { id:'en-u4', title:'Sentences in the Wild', goal:'Build real sentences',
+    desc:'Put the words together. Short sentences you can use out loud.',
+    lessons:[
+      { id:'en-u4l1', title:'I want & I need', sub:'Get what you need', tip:'“I want” + noun, “I need” + noun. Add “please” to sound polite.',
+        words:[['I want water','ich möchte Wasser'],['I need help','ich brauche Hilfe'],['I am looking for the door','ich suche die Tür'],['I am hungry','ich habe Hunger'],['I am thirsty','ich habe Durst'],['I want coffee','ich möchte Kaffee']],
+        builds:[ {es:['I','want','water'],en:'Ich möchte Wasser.'}, {es:['I','need','help'],en:'Ich brauche Hilfe.'}, {es:['I','am','hungry'],en:'Ich habe Hunger.'} ] },
+      { id:'en-u4l2', title:'Where is…?', sub:'Ask your way', tip:'“Where is the station?” — then answer: “It is near / on the left.”',
+        words:[['where is…?','wo ist…?'],['where is the house?','wo ist das Haus?'],['it is near','es ist nah'],['it is far','es ist weit'],['to the left','nach links'],['to the right','nach rechts']],
+        builds:[ {es:['Where','is','the','house?'],en:'Wo ist das Haus?'}, {es:['The','house','is','near.'],en:'Das Haus ist nah.'} ] },
+      { id:'en-u4l3', title:'My day, my words', sub:'Talk about your day', tip:'Present simple for routines: “I practice every day.” No helper needed.',
+        words:[['today I want to learn','heute möchte ich lernen'],['I like coffee','ich mag Kaffee'],['tomorrow is another day','morgen ist ein neuer Tag'],['learning is fun','Lernen macht Spaß'],['I practice every day','ich übe jeden Tag'],['I almost have it','ich habe es fast']],
+        builds:[ {es:['Today','I','want','to','learn.'],en:'Heute möchte ich lernen.'}, {es:['I','practice','every','day.'],en:'Ich übe jeden Tag.'}, {es:['I','like','coffee.'],en:'Ich mag Kaffee.'} ] },
+    ]},
+  { id:'en-u5', title:'Boss Level', goal:'Everything together',
+    desc:'A final round through greetings, food, numbers and sentences.',
+    lessons:[
+      { id:'en-u5l1', title:'The grand mix', sub:'Best of everything', tip:'Mixing is learning: greetings, food and thanks in one breath.',
+        words:[['good morning, friend','guten Morgen, Freund'],['the food is delicious','das Essen ist lecker'],['thank you for everything','danke für alles'],['see you tomorrow','bis morgen'],['practice makes perfect','Übung macht den Meister'],['welcome home','willkommen zu Hause']],
+        builds:[ {es:['See','you','tomorrow.'],en:'Bis morgen.'}, {es:['Thank','you','for','everything.'],en:'Danke für alles.'} ] },
+      { id:'en-u5l2', title:'Championship', sub:'The last lesson', tip:'Short strong sentences stick best. Say them out loud once.',
+        words:[['I did it','ich habe es geschafft'],['I am ready','ich bin bereit'],['never give up','gib niemals auf'],['better every day','jeden Tag besser'],['I speak English','ich spreche Englisch'],['well done','gut gemacht']],
+        builds:[ {es:['Never','give','up.'],en:'Gib niemals auf.'}, {es:['I','speak','English.'],en:'Ich spreche Englisch.'} ] },
+      { id:'en-u5l3', title:'Graduation', sub:'Prove it', tip:'You know more than you think. Keep the streak, keep it calm.',
+        words:[['congratulations','Glückwunsch'],['you are amazing','du bist großartig'],['this is only the beginning','das ist erst der Anfang'],['keep it up','weiter so'],['pride','Stolz'],['victory','Sieg']],
+        builds:[ {es:['This','is','only','the','beginning.'],en:'Das ist erst der Anfang.'} ] },
+    ]},
+];
+
 const COURSES = [
+  { code: 'en', name: 'English', native: 'English', speech: 'en-US', units: ENGLISH_UNITS },
   { code: 'es', name: 'Spanish', native: 'Español', speech: 'es-ES', units: SPANISH_UNITS },
   ...(globalThis.NOIR_EXTRA_FRJA || []),
   ...(globalThis.NOIR_EXTRA_KOARZH || []),
 ];
-const SPEECH_CODES = { es: 'es-ES', fr: 'fr-FR', ja: 'ja-JP', ko: 'ko-KR', ar: 'ar-SA', zh: 'zh-CN' };
+const SPEECH_CODES = { en: 'en-US', es: 'es-ES', fr: 'fr-FR', ja: 'ja-JP', ko: 'ko-KR', ar: 'ar-SA', zh: 'zh-CN' };
 let currentCourse = COURSES[0];
 let UNITS = [], ALL_LESSONS = [], ALL_WORDS = [], TOTAL_LESSONS = 0;
 function setCourse(code) {
@@ -182,15 +243,22 @@ function todayKey(offsetDays = 0) {
 }
 function defaultState() {
   return {
-    course: 'es',
+    course: 'en',
     xp: 0,
     stars: {},          // lessonId -> 1..3
     attempts: {},       // lessonId -> { correct, total }
-    dailyGoal: 50,
+    dailyGoal: 50,       // legacy XP goal (kept for compatibility)
+    goalMode: 'lesson',  // 'lesson' = 1 lesson/day (main), XP still counted
+    lessonsToday: {},    // date -> lessons finished
+    freezeUsedWeek: null,// 'YYYY-Www' week key when the weekly freeze was used
+    freezeDays: {},      // date -> true (day covered by freeze)
+    mistakes: {},        // wordKey -> count (error notebook, internal)
     dailyXp: {},        // date -> xp earned
     activeDays: {},     // date -> true (a lesson finished that day)
     bestStreak: 0,
     lastDay: null,
+    aloudSeconds: 0,        // approx. seconds practised aloud (shadowing)
+    sentencesFromMemory: 0,// build/dictation correct first try
   };
 }
 function loadState() {
@@ -216,11 +284,41 @@ function levelFor(xp) {
   const pct = next ? Math.min(100, Math.round(((xp - cur.xp) / span) * 100)) : 100;
   return { idx, level: idx + 1, rank: cur.rank, next, pct, into: xp - cur.xp, needed: next ? next.xp - xp : 0 };
 }
+function weekKey(offsetDays = 0) {
+  const d = new Date(); d.setDate(d.getDate() + offsetDays);
+  const day = (d.getDay() + 6) % 7; // Mon=0
+  const monday = new Date(d); monday.setDate(d.getDate() - day);
+  return `${monday.getFullYear()}-W${String(monday.getMonth()+1).padStart(2,'0')}-${String(monday.getDate()).padStart(2,'0')}`;
+}
+function applyWeeklyFreeze() {
+  // 1 missed day per week is covered automatically (calm protection, no pressure).
+  const wk = weekKey(0);
+  if (state.freezeUsedWeek === wk) return false;
+  const yesterday = todayKey(-1);
+  if (state.activeDays[yesterday] || state.freezeDays[yesterday]) return false;
+  // only protect if there is a streak to protect (active day 2 days ago)
+  if (!state.activeDays[todayKey(-2)] && !state.freezeDays[todayKey(-2)]) return false;
+  state.freezeDays[yesterday] = true;
+  state.freezeUsedWeek = wk;
+  saveState();
+  return true;
+}
 function currentStreak() {
+  applyWeeklyFreeze();
   let streak = 0;
   let offset = state.activeDays[todayKey(0)] ? 0 : 1;
-  while (state.activeDays[todayKey(-offset)]) { streak++; offset++; }
+  while (state.activeDays[todayKey(-offset)] || state.freezeDays[todayKey(-offset)]) { streak++; offset++; }
   return streak;
+}
+function lessonsDoneToday() { return state.lessonsToday[todayKey(0)] || 0; }
+function goalReachedToday() {
+  return state.goalMode === 'lesson' ? lessonsDoneToday() >= 1 : earnedToday() >= state.dailyGoal;
+}
+function milestoneText(streak) {
+  if (streak >= 30) return '30 days — that is a real habit now.';
+  if (streak >= 7) return '7 days reached. The first week is the hardest — you passed it.';
+  if (streak === 1) return 'Day 1 done. Tomorrow keeps it alive.';
+  return '';
 }
 function earnedToday() { return state.dailyXp[todayKey(0)] || 0; }
 function firstUnfinishedLessonId() {
@@ -248,19 +346,19 @@ function toast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => el.classList.remove('is-visible'), 2600);
 }
-function speak(text) {
+function speak(text, rate = 0.92, onend = null) {
   try {
     const u = new SpeechSynthesisUtterance(text);
     u.lang = SPEECH_CODES[currentCourse.code] || 'en-US';
-    const voices = speechSynthesis.getVoices();
-    if (voices.length && !voices.some((v) => v.lang.toLowerCase().startsWith(u.lang.split('-')[0].toLowerCase()))) {
-      toast(`A ${currentCourse.name} voice is not available on this device.`);
-      return;
-    }
-    u.rate = 0.92;
+    u.rate = rate;
+    if (onend) u.onend = onend;
     speechSynthesis.cancel();
     speechSynthesis.speak(u);
-  } catch { toast('Speech is not available on this device.'); }
+    return true;
+  } catch { /* speech not available */ return false; }
+}
+function normText(s) {
+  return (s || '').toLowerCase().replace(/[¿?¡!.,;:]/g, '').replace(/\s+/g, ' ').trim();
 }
 function shuffle(arr) {
   const a = [...arr];
@@ -280,23 +378,37 @@ function renderStats() {
   $('#heroLanguage').textContent = currentCourse.name;
   $('#statStreak').textContent = currentStreak();
   $('#statXp').textContent = state.xp;
-  $('#statGoal').textContent = `${Math.min(earnedToday(), state.dailyGoal)}/${state.dailyGoal}`;
+  $('#statGoal').textContent = state.goalMode === 'lesson' ? `${Math.min(lessonsDoneToday(), 1)}/1 lesson` : `${Math.min(earnedToday(), state.dailyGoal)}/${state.dailyGoal}`;
   const lv = levelFor(state.xp);
-  $('#todayLevel').textContent = `Level ${lv.level}`;
-  $('#todayRank').textContent = lv.rank;
-  $('#todayStreak').textContent = `${currentStreak()} day${currentStreak() === 1 ? '' : 's'}`;
+  const tl = $('#todayLevel'); if (tl) tl.textContent = `Level ${lv.level}`;
+  const tr = $('#todayRank'); if (tr) tr.textContent = lv.rank;
+  const ts = $('#todayStreak'); if (ts) ts.textContent = `${currentStreak()} day${currentStreak() === 1 ? '' : 's'}`;
+  const sd = $('#statDays'); if (sd) sd.textContent = Object.keys(state.activeDays || {}).length;
+  const sm = $('#statMinutes'); if (sm) sm.textContent = Math.floor((state.aloudSeconds || 0) / 60);
+  const ss = $('#statSentences'); if (ss) ss.textContent = state.sentencesFromMemory || 0;
   const done = ALL_LESSONS.filter((l) => state.stars[l.id]).length;
-  $('#todayLessons').textContent = `${done}/${TOTAL_LESSONS}`;
+  const tl2 = $('#todayLessons'); if (tl2) tl2.textContent = `${done}/${TOTAL_LESSONS}`;
   const pct = Math.min(100, Math.round((earnedToday() / state.dailyGoal) * 100));
-  $('#goalBar').style.width = `${pct}%`;
-  $('#goalTrack').setAttribute('aria-valuenow', pct);
-  $('#goalTextBig').textContent = `${earnedToday()} XP`;
-  $('#goalTextSmall').textContent = earnedToday() >= state.dailyGoal
-    ? `of ${state.dailyGoal} XP today — goal reached. Well done.`
-    : `of ${state.dailyGoal} XP today — finish a lesson to keep going.`;
+  const goalPct = state.goalMode === 'lesson' ? (lessonsDoneToday() >= 1 ? 100 : 0) : pct;
+  $('#goalBar').style.width = `${goalPct}%`;
+  $('#goalTrack').setAttribute('aria-valuenow', goalPct);
+  const doneToday = lessonsDoneToday();
+  $('#goalTextBig').textContent = state.goalMode === 'lesson'
+    ? (doneToday >= 1 ? 'Done for today ✓' : '1 lesson today')
+    : `${earnedToday()} XP`;
+  $('#goalTextSmall').textContent = state.goalMode === 'lesson'
+    ? (doneToday >= 1
+        ? `— streak kept. Bonus so far: ${earnedToday()} XP today.`
+        : `— finish one lesson to keep your streak. Bonus XP today: ${earnedToday()}.`)
+    : (earnedToday() >= state.dailyGoal
+        ? `of ${state.dailyGoal} XP today — goal reached. Well done.`
+        : `of ${state.dailyGoal} XP today — finish a lesson to keep going.`);
   const nextId = firstUnfinishedLessonId();
   const next = ALL_LESSONS.find((l) => l.id === nextId);
-  $('#continueBtn').textContent = done === 0 ? 'Start your first lesson' : `Continue: ${next.title}`;
+  const learnedDays = Object.keys(state.activeDays || {}).length;
+  $('#continueBtn').textContent = learnedDays < 7
+    ? (done === 0 ? "Start today's lesson" : `Today's lesson: ${next.title}`)
+    : (done === 0 ? 'Start your first lesson' : `Continue: ${next.title}`);
 }
 function pulsePill(id) {
   const el = $(id);
@@ -388,6 +500,10 @@ function renderProgress() {
   $('#streakNote').textContent = streak > 0
     ? (state.activeDays[todayKey(0)] ? 'Lesson finished today — streak protected.' : 'Finish a lesson today to keep your streak.')
     : 'Finish a lesson today to start your streak.';
+  const fz = $('#freezeNote');
+  if (fz) fz.textContent = state.freezeUsedWeek === weekKey(0)
+    ? 'Streak protection used this week — one missed day was covered. It refreshes next week.'
+    : 'Streak protection: one missed day per week is covered automatically — no pressure, just keep going.';
   const week = $('#weekRow');
   week.innerHTML = '';
   for (let i = 6; i >= 0; i--) {
@@ -407,6 +523,7 @@ function renderProgress() {
   $('#ovWords').textContent = `${learnedWordCount()} / ${ALL_WORDS.length}`;
   const acc = accuracy();
   $('#ovAccuracy').textContent = acc === null ? '—' : `${acc}%`;
+  const ovR = $('#ovReview'); if (ovR) ovR.textContent = dueMistakeCount();
   $('#ovBestStreak').textContent = `${state.bestStreak} day${state.bestStreak === 1 ? '' : 's'}`;
 }
 
@@ -434,17 +551,83 @@ document.addEventListener('click', (e) => {
 /* ---------- Lesson engine ---------- */
 let lesson = null; // { data, questions, index, correct, total, selected, answered, built, buildPoolRefs }
 
+const REVIEW_INTERVALS = [1, 3, 7, 14]; // wrong -> tomorrow, then +3, +7, +14 days
+function wordKey(target, gloss) { return `${currentCourse.code}:${target}||${gloss}`; }
+function mistakePair(q) {
+  if (q.kind === 'build') return [q.answerText, q.prompt];
+  if (q.kind === 'dictation') return [q.answer, q.gloss];
+  if (q.kind === 'listen') return [q.speakText, q.answer];
+  return q.promptLang === currentCourse.code ? [q.prompt, q.answer] : [q.answer, q.prompt];
+}
+function normalizeMistakes() {
+  let changed = false;
+  Object.keys(state.mistakes || {}).forEach((k) => {
+    const v = state.mistakes[k];
+    if (typeof v === 'number') { state.mistakes[k] = { c: v, stage: 0, due: todayKey(0) }; changed = true; }
+  });
+  if (changed) saveState();
+}
+function dueMistakeCount() {
+  normalizeMistakes();
+  const today = todayKey(0);
+  return Object.entries(state.mistakes || {}).filter(([k, v]) => k.startsWith(`${currentCourse.code}:`) && (!v.due || v.due <= today)).length;
+}
+function recordMistake(q) {
+  if (!q) return;
+  normalizeMistakes();
+  const [target, gloss] = mistakePair(q);
+  if (!target || !gloss) return;
+  const k = wordKey(target, gloss);
+  const prev = state.mistakes[k] || { c: 0, stage: 0 };
+  state.mistakes[k] = { c: (prev.c || 0) + 1, stage: 0, due: todayKey(REVIEW_INTERVALS[0]) };
+  saveState();
+}
+function clearMistake(q) {
+  if (!q) return;
+  normalizeMistakes();
+  const [target, gloss] = mistakePair(q);
+  if (!target || !gloss) return;
+  const k = wordKey(target, gloss);
+  const entry = state.mistakes[k];
+  if (!entry) return;
+  const stage = (entry.stage || 0) + 1;
+  if (stage >= REVIEW_INTERVALS.length) { delete state.mistakes[k]; }
+  else { state.mistakes[k] = { c: entry.c || 0, stage, due: todayKey(REVIEW_INTERVALS[stage]) }; }
+  saveState();
+}
+function reviewQuestions(limit = 3) {
+  normalizeMistakes();
+  const qs = [];
+  const today = todayKey(0);
+  const prefix = `${currentCourse.code}:`;
+  const entries = Object.entries(state.mistakes)
+    .filter(([k, v]) => k.startsWith(prefix) && (!v.due || v.due <= today))
+    .sort((a, b) => (b[1].c || 0) - (a[1].c || 0))
+    .slice(0, limit);
+  entries.forEach(([k]) => {
+    const [target, gloss] = k.slice(prefix.length).split('||');
+    if (!target || !gloss) return;
+    if (target.includes(' ')) {
+      qs.push({ kind: 'build', prompt: gloss, answerWords: target.split(' '), answerText: target, tiles: shuffle(target.split(' ')), speakText: target, review: true });
+    } else {
+      const wrongs = shuffle(ALL_WORDS.map((w) => w.en).filter((x) => x !== gloss)).slice(0, 3);
+      qs.push({ kind: 'choice', promptLang: currentCourse.code, prompt: target, answer: gloss, choices: shuffle([gloss, ...wrongs]), speakText: target, review: true });
+    }
+  });
+  return qs;
+}
+
 function buildQuestions(data) {
   const qs = [];
   const enPool = [...new Set(ALL_WORDS.map((w) => w.en))];
   const targetPool = [...new Set(ALL_WORDS.map((w) => w.es))];
   data.words.forEach(([es, en]) => {
     const wrongs = shuffle(enPool.filter((x) => x !== en)).slice(0, 3);
-    qs.push({ kind: 'choice', promptLang: 'es', prompt: es, answer: en, choices: shuffle([en, ...wrongs]), speakText: es });
+    qs.push({ kind: 'choice', promptLang: currentCourse.code, prompt: es, answer: en, choices: shuffle([en, ...wrongs]), speakText: es });
   });
   data.words.slice(0, 4).forEach(([es, en]) => {
     const wrongs = shuffle(targetPool.filter((x) => x !== es)).slice(0, 3);
-    qs.push({ kind: 'choice', promptLang: 'en', prompt: en, answer: es, choices: shuffle([es, ...wrongs]), speakText: es });
+    qs.push({ kind: 'choice', promptLang: 'gloss', prompt: en, answer: es, choices: shuffle([es, ...wrongs]), speakText: es });
   });
   (data.builds || []).forEach((b) => {
     const distractors = shuffle(ALL_WORDS.map((w) => w.es.split(' ')[0]).filter((x) => !b.es.includes(x))).slice(0, 2);
@@ -456,50 +639,60 @@ function buildQuestions(data) {
 function startLesson(lessonId) {
   const data = ALL_LESSONS.find((l) => l.id === lessonId);
   if (!data) return;
+  const questions = buildQuestions(data);
+  // 1 listening question: hear the word, choose its meaning (text fallback if no voice).
+  const listenWord = data.words[Math.floor(Math.random() * data.words.length)];
+  if (listenWord) {
+    const wrongs = shuffle(ALL_WORDS.map((w) => w.en).filter((x) => x !== listenWord[1])).slice(0, 3);
+    questions.push({ kind: 'listen', prompt: 'Listen, then choose the meaning.', answer: listenWord[1], choices: shuffle([listenWord[1], ...wrongs]), speakText: listenWord[0] });
+  }
+  // 1 dictation: hear a phrase, type it, check, hear again (honest fallback: play button).
+  const dictSource = (data.builds && data.builds.length)
+    ? (() => { const b = data.builds[Math.floor(Math.random() * data.builds.length)]; const w = data.words.find((x) => normText(x[0]) === normText(b.es.join(' '))); return { target: b.es.join(' '), gloss: w ? w[1] : b.en }; })()
+    : (() => { const w = [...data.words].sort((a, b) => b[0].length - a[0].length)[0]; return w ? { target: w[0], gloss: w[1] } : null; })();
+  if (dictSource && dictSource.target) {
+    questions.push({ kind: 'dictation', prompt: 'Listen and type what you hear.', answer: dictSource.target, gloss: dictSource.gloss, speakText: dictSource.target });
+  }
+  // Due mistakes come back first (error book: tomorrow, +3, +7, +14 days).
+  const reviews = reviewQuestions(3);
   lesson = {
-    data, questions: buildQuestions(data), index: 0,
+    data, questions: [...reviews, ...shuffle(questions)], index: 0,
     correct: 0, total: 0, selected: null, answered: false,
-    built: [], poolState: [],
+    built: [], poolState: [], xpStart: state.xp, showTip: !!data.tip, retried: false, lastOk: null,
   };
   $('#mainView').hidden = true;
   $('#lessonView').hidden = false;
   window.scrollTo({ top: 0 });
-  renderLessonIntro();
-}
-
-function renderLessonIntro() {
-  $('#lessonBar').style.width = '0%';
-  $('#lessonTrack').setAttribute('aria-valuenow', '0');
-  $('#lessonCount').textContent = `${lesson.questions.length} questions`;
-  $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title}`;
-  $('#questionArea').hidden = true;
-  $('#lessonFooter').hidden = true;
-  $('#lessonComplete').hidden = true;
-  $('#lessonIntro').hidden = false;
-  const list = $('#introWords');
-  list.innerHTML = '';
-  lesson.data.words.forEach(([phrase, translation]) => {
-    const row = document.createElement('div');
-    row.className = 'intro-word';
-    const text = document.createElement('div');
-    const original = document.createElement('strong');
-    original.textContent = phrase;
-    original.setAttribute('dir', 'auto');
-    const meaning = document.createElement('span');
-    meaning.textContent = translation;
-    text.append(original, meaning);
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'speaker-button';
-    button.setAttribute('aria-label', `Listen to ${phrase}`);
-    button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.5 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>';
-    button.addEventListener('click', () => speak(phrase));
-    row.append(text, button);
-    list.appendChild(row);
-  });
+  renderQuestion();
 }
 
 function renderQuestion() {
+  if (lesson.showTip && lesson.index === 0 && lesson.data.tip) {
+    lesson.showTip = false;
+    $('#lessonBar').style.width = '0%';
+    $('#lessonTrack').setAttribute('aria-valuenow', 0);
+    $('#lessonCount').textContent = `1 / ${lesson.questions.length}`;
+    const firstQ = lesson.questions[0];
+    $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title} · +${Math.max(0, state.xp - (lesson.xpStart || state.xp))} XP` + (firstQ && firstQ.review ? ' · Review first' : '');
+    $('#questionArea').hidden = false;
+    $('#lessonComplete').hidden = true;
+    $('#lessonFooter').hidden = false;
+    $('#feedback').hidden = true;
+    $('#dictationArea').hidden = true;
+    $('#checkBtn').hidden = false;
+    $('#checkBtn').disabled = false;
+    $('#checkBtn').textContent = 'Start';
+    $('#questionKind').textContent = 'Before you begin';
+    $('#questionPrompt').textContent = lesson.data.tip;
+    $('#speakBtn').hidden = true;
+    $('#choiceList').hidden = true;
+    $('#choiceList').innerHTML = '';
+    $('#buildArea').hidden = true;
+    lesson.tipScreen = true;
+    return;
+  }
+  lesson.tipScreen = false;
+  $('#checkBtn').textContent = 'Check';
   const q = lesson.questions[lesson.index];
   $('#questionPrompt').setAttribute('dir', 'auto');
   $('#buildLine').setAttribute('dir', currentCourse.code === 'ar' ? 'rtl' : 'ltr');
@@ -507,8 +700,7 @@ function renderQuestion() {
   $('#lessonBar').style.width = `${Math.round((lesson.index / total) * 100)}%`;
   $('#lessonTrack').setAttribute('aria-valuenow', Math.round((lesson.index / total) * 100));
   $('#lessonCount').textContent = `${lesson.index + 1} / ${total}`;
-  $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title}`;
-  $('#lessonIntro').hidden = true;
+  $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title} · +${Math.max(0, state.xp - (lesson.xpStart || state.xp))} XP` + (q.review ? ' · Review' : '');
   $('#questionArea').hidden = false;
   $('#lessonComplete').hidden = true;
   $('#lessonFooter').hidden = false;
@@ -520,16 +712,38 @@ function renderQuestion() {
   lesson.answered = false;
   lesson.built = [];
 
-  if (q.kind === 'choice') {
-    $('#questionKind').textContent = q.promptLang === 'es'
-      ? `What does this ${currentCourse.name} mean?`
-      : `How do you say this in ${currentCourse.name}?`;
-    $('#questionPrompt').textContent = q.prompt;
+  if (q.kind === 'dictation') {
+    $('#questionKind').textContent = 'Dictation — listen, type, check, repeat aloud';
+    $('#questionPrompt').textContent = 'Tap play, listen, then type what you hear.';
     const speakBtn = $('#speakBtn');
-    speakBtn.hidden = q.promptLang !== 'es';
+    speakBtn.hidden = false;
+    speakBtn.textContent = '▶ Play';
+    speakBtn.onclick = () => speak(q.speakText);
+    $('#choiceList').hidden = true;
+    $('#buildArea').hidden = true;
+    $('#dictationArea').hidden = false;
+    const din = $('#dictationInput');
+    din.value = '';
+    din.disabled = false;
+    din.addEventListener('input', () => { check.disabled = din.value.trim().length === 0; });
+    setTimeout(() => { try { din.focus({ preventScroll: true }); } catch { /* noop */ } }, 60);
+  } else if (q.kind === 'choice' || q.kind === 'listen') {
+    if (q.kind === 'listen') {
+      $('#questionKind').textContent = 'Listening — tap play, then choose';
+      $('#questionPrompt').textContent = 'Tap play and listen carefully.';
+    } else {
+      $('#questionKind').textContent = q.promptLang === currentCourse.code
+        ? `What does this ${currentCourse.name} mean?`
+        : `How do you say this in ${currentCourse.name}?`;
+      $('#questionPrompt').textContent = q.prompt;
+    }
+    const speakBtn = $('#speakBtn');
+    speakBtn.hidden = false;
+    if (q.kind === 'listen' || q.kind === 'dictation') { speakBtn.textContent = '▶ Play'; } else { speakBtn.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 19V5L7.5 9.5H4Z"/><path d="M15 9.2a4 4 0 0 1 0 5.6M17.5 6.8a7.4 7.4 0 0 1 0 10.4"/></svg>'; }
     speakBtn.onclick = () => speak(q.speakText);
     $('#choiceList').hidden = false;
     $('#buildArea').hidden = true;
+    $('#dictationArea').hidden = true;
     const list = $('#choiceList');
     list.innerHTML = '';
     q.choices.forEach((c, i) => {
@@ -553,6 +767,7 @@ function renderQuestion() {
     $('#questionPrompt').textContent = q.prompt;
     $('#speakBtn').hidden = true;
     $('#choiceList').hidden = true;
+    $('#dictationArea').hidden = true;
     $('#buildArea').hidden = false;
     $('#buildHint').textContent = 'Tap the tiles in the right order.';
     renderBuild(q);
@@ -608,11 +823,17 @@ function drawBuild() {
 
 function checkAnswer() {
   if (!lesson || lesson.answered) return;
+  if (lesson.tipScreen) { lesson.tipScreen = false; renderQuestion(); return; }
   const q = lesson.questions[lesson.index];
   lesson.answered = true;
-  lesson.total++;
+  const isRetry = !!lesson.retried;
+  if (!isRetry) lesson.total++;
   let ok = false;
-  if (q.kind === 'choice') {
+  if (q.kind === 'dictation') {
+    const typed = normText($('#dictationInput').value);
+    ok = typed.length > 0 && typed === normText(q.answer);
+    $('#dictationInput').disabled = true;
+  } else if (q.kind === 'choice' || q.kind === 'listen') {
     ok = lesson.selected === q.answer;
     $$('#choiceList .choice').forEach((el) => {
       const txt = el.lastChild.textContent;
@@ -625,7 +846,9 @@ function checkAnswer() {
     const guess = lesson.built.map((t) => t.word).join(' ');
     ok = guess === q.answerText;
   }
-  if (ok) {
+  lesson.lastOk = ok;
+  if (ok) { clearMistake(q); if (!isRetry && (q.kind === 'build' || q.kind === 'dictation')) state.sentencesFromMemory = (state.sentencesFromMemory || 0) + 1; } else if (!isRetry) { recordMistake(q); }
+  if (ok && !isRetry) {
     lesson.correct++;
     state.xp += XP_PER_CORRECT;
     const tk = todayKey(0);
@@ -633,10 +856,12 @@ function checkAnswer() {
     pulsePill('#pillXp');
     pulsePill('#pillGoal');
   }
-  const att = state.attempts[lesson.data.id] || { correct: 0, total: 0 };
-  att.correct += ok ? 1 : 0;
-  att.total += 1;
-  state.attempts[lesson.data.id] = att;
+  if (!isRetry) {
+    const att = state.attempts[lesson.data.id] || { correct: 0, total: 0 };
+    att.correct += ok ? 1 : 0;
+    att.total += 1;
+    state.attempts[lesson.data.id] = att;
+  }
   saveState();
   renderStats();
 
@@ -646,16 +871,89 @@ function checkAnswer() {
   $('#checkBtn').hidden = true;
   $('#feedbackTitle').textContent = ok ? 'Correct — well done.' : 'Not quite.';
   $('#feedbackText').textContent = ok
-    ? (q.kind === 'build' ? `“${q.answerText}” — +${XP_PER_CORRECT} XP.` : `+${XP_PER_CORRECT} XP. Keep going.`)
+    ? (q.kind === 'build' ? `“${q.answerText}” — +${XP_PER_CORRECT} XP.` : q.kind === 'dictation' ? `You typed it right — +${XP_PER_CORRECT} XP. Now say it aloud once.` : `+${XP_PER_CORRECT} XP. Keep going.`)
     : (q.kind === 'build'
       ? `The sentence is: “${q.answerText}” (${q.prompt})`
-      : `The correct answer is: “${q.answer}”.`);
-  $('#practicePhrase').textContent = q.speakText;
+      : q.kind === 'dictation'
+        ? `It was: “${q.answer}”. Listen again and say it aloud.`
+        : `The correct answer is: “${q.answer}”.`);
+  const phraseEl = $('#practicePhrase');
+  phraseEl.textContent = q.speakText;
+  phraseEl.classList.remove('is-hidden-phrase');
   $('#practiceSpeak').onclick = () => speak(q.speakText);
-  $('#feedbackNext').focus();
+  const micBtn = $('#practiceMic');
+  const micOut = $('#practiceResult');
+  if (micOut) micOut.textContent = '';
+  if (micBtn) {
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SR) {
+      micBtn.disabled = true;
+      micBtn.title = 'Speech recognition is not available in this browser.';
+      if (micOut) micOut.textContent = 'Say-it practice (Beta) needs Chrome on Android/Windows — here you can listen and repeat aloud yourself.';
+    } else {
+      micBtn.disabled = false;
+      micBtn.onclick = () => {
+        if (micOut) micOut.textContent = 'Listening… say the phrase now.';
+        const rec = new SR();
+        rec.lang = SPEECH_CODES[currentCourse.code] || 'en-US';
+        rec.interimResults = false;
+        rec.maxAlternatives = 1;
+        rec.onresult = (e) => {
+          const heard = (e.results[0][0].transcript || '').trim();
+          const norm = (s) => s.toLowerCase().replace(/[^a-z0-9à-ÿ ]/gi, '').replace(/\s+/g, ' ').trim();
+          const match = norm(heard) === norm(q.speakText);
+          if (micOut) micOut.textContent = match
+            ? `Heard: “${heard}” — that matches. Well spoken.`
+            : `Heard: “${heard}”. Target: “${q.speakText}”. Listen once more and try again.`;
+        };
+        rec.onerror = () => { if (micOut) micOut.textContent = 'Microphone did not hear anything. Allow mic access and try again — or just repeat aloud after listening.'; };
+        rec.onend = () => { if (micOut && micOut.textContent === 'Listening… say the phrase now.') micOut.textContent = 'Finished listening. Tap the mic to try again.'; };
+        try { rec.start(); } catch { if (micOut) micOut.textContent = 'Could not start the microphone here. Listening and repeating aloud still works.'; }
+      };
+    }
+  }
+  const shadowBtn = $('#practiceShadow');
+  if (shadowBtn) {
+    shadowBtn.onclick = () => {
+      const phrase = q.speakText;
+      const words = phrase.split(/\s+/).filter(Boolean).length || 1;
+      const passes = [
+        { rate: 0.75, hide: false, label: 'Shadow 1/3 — slow, with the text. Say it with the voice.' },
+        { rate: 1.0, hide: false, label: 'Shadow 2/3 — normal speed, with the text.' },
+        { rate: 1.0, hide: true, label: 'Shadow 3/3 — normal speed, text hidden. Say it from memory.' },
+      ];
+      let i = 0;
+      const playPass = () => {
+        if (i >= passes.length) {
+          phraseEl.classList.remove('is-hidden-phrase');
+          if (micOut) micOut.textContent = 'Shadowing done — that counts as speaking practice. (Beta: device voice, not a native speaker.)';
+          return;
+        }
+        const pass = passes[i];
+        phraseEl.classList.toggle('is-hidden-phrase', pass.hide);
+        if (micOut) micOut.textContent = pass.label;
+        state.aloudSeconds = (state.aloudSeconds || 0) + Math.max(2, Math.round(words / (2.4 * pass.rate)));
+        saveState();
+        const started = speak(phrase, pass.rate, () => { i++; setTimeout(playPass, 450); });
+        if (!started) { i++; setTimeout(playPass, 1200); }
+      };
+      playPass();
+    };
+  }
+  const fbNext = $('#feedbackNext');
+  fbNext.textContent = (!ok && !isRetry) ? 'Try again' : 'Continue';
+  fbNext.focus();
 }
 
 function nextQuestion() {
+  if (lesson.lastOk === false && !lesson.retried) {
+    lesson.retried = true;
+    lesson.lastOk = null;
+    renderQuestion();
+    return;
+  }
+  lesson.retried = false;
+  lesson.lastOk = null;
   lesson.index++;
   if (lesson.index >= lesson.questions.length) {
     finishLesson();
@@ -672,6 +970,7 @@ function finishLesson() {
   state.stars[data.id] = Math.max(prev, stars);
   const tk = todayKey(0);
   state.activeDays[tk] = true;
+  state.lessonsToday[tk] = (state.lessonsToday[tk] || 0) + 1;
   const streak = currentStreak();
   if (streak > state.bestStreak) state.bestStreak = streak;
   state.lastDay = tk;
@@ -682,9 +981,10 @@ function finishLesson() {
   $('#lessonComplete').hidden = false;
   $('#completeStars').innerHTML = starsHtml(stars);
   $('#completeTitle').textContent = stars === 3 ? 'Perfect lesson.' : stars === 2 ? 'Lesson complete.' : 'Lesson finished.';
-  $('#completeCopy').textContent = streak > 1
+  const mile = milestoneText(streak);
+  $('#completeCopy').textContent = (streak > 1
     ? `${data.title} is done. ${streak}-day streak — keep the chain alive.`
-    : `${data.title} is done. Come back tomorrow to grow your streak.`;
+    : `${data.title} is done. Come back tomorrow to grow your streak.`) + (mile ? ` ${mile}` : '');
   $('#completeXp').textContent = `+${lesson.correct * XP_PER_CORRECT} XP`;
   $('#completeAccuracy').textContent = `${lesson.correct} of ${lesson.total} correct first try`;
   const idx = ALL_LESSONS.findIndex((l) => l.id === data.id);
@@ -714,7 +1014,6 @@ function leaveLesson() {
 
 /* ---------- Events ---------- */
 $('#continueBtn').addEventListener('click', () => startLesson(firstUnfinishedLessonId()));
-$('#introStart').addEventListener('click', renderQuestion);
 $('#checkBtn').addEventListener('click', checkAnswer);
 $('#feedbackNext').addEventListener('click', nextQuestion);
 $('#lessonClose').addEventListener('click', leaveLesson);
@@ -723,6 +1022,7 @@ $('#wordSearch').addEventListener('input', (e) => renderWords(e.target.value));
 $$('.goal-choice button').forEach((b) => {
   b.addEventListener('click', () => {
     state.dailyGoal = Number(b.dataset.goal);
+    state.goalMode = 'xp';
     saveState();
     renderStats();
     renderProgress();
