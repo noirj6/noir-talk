@@ -1418,10 +1418,16 @@ function checkAnswer() {
       const areaRect = speakAreaEl.getBoundingClientRect();
       const buttons = speakAreaEl.querySelectorAll('.speak-actions .button');
       const lastBtn = buttons[buttons.length - 1];
-      if (lastBtn) {
+      // The question area is the scroller (window stays put on phones),
+      // so adjust ITS scrollTop until the last speak button is clear.
+      const scroller = $('#questionArea');
+      if (lastBtn && scroller) {
         const overflow = lastBtn.getBoundingClientRect().bottom - cardTop + 12;
-        if (overflow > 0) window.scrollBy({ top: overflow, behavior: 'smooth' });
-        else if (areaRect.top < 8) speakAreaEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        if (overflow > 0) {
+          scroller.scrollBy({ top: overflow, behavior: 'smooth' });
+        } else if (areaRect.top < 8) {
+          speakAreaEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        }
       } else {
         speakAreaEl.scrollIntoView({ block: 'start', behavior: 'smooth' });
       }
