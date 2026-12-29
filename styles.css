@@ -464,6 +464,26 @@ body.is-onboarding { overflow: hidden; }
 .learn-extra-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
 .learn-extra-actions .button { min-height: 46px; padding: 12px 18px; font-size: 14px; }
 #view-learn .unit:first-child { margin-top: 22px; }
+/* Progress: readable light-on-dark cards, compact, no filler text */
+#view-progress { color: var(--white); }
+#view-progress .page-head h2 { color: var(--white); }
+#view-progress .page-copy { color: #d8cdd2; }
+#view-progress .panel { background: linear-gradient(150deg, rgba(255,255,255,.08), rgba(122,10,32,.14) 60%, rgba(255,255,255,.03)), rgba(28,16,20,.92); border: 1px solid rgba(255,255,255,.22); color: var(--white); }
+#view-progress .panel h3,
+#view-progress .panel strong,
+#view-progress .level-row h3,
+#view-progress .panel-big { color: var(--white); }
+#view-progress .panel-note,
+#view-progress .stat-list span,
+#view-progress #levelText { color: #e6dde1; }
+#view-progress .section-kicker { color: #ffb3c0; }
+#view-progress .stat-list div { border-bottom-color: rgba(255,255,255,.16); }
+#view-progress .goal-track { background: rgba(255,255,255,.14); }
+#view-progress .week-label { color: #e6dde1; }
+#view-progress .week-dot { border-color: rgba(255,255,255,.35); color: var(--white); background: rgba(255,255,255,.06); }
+#view-progress .week-day.is-done .week-dot { background: linear-gradient(135deg, #b71030, var(--crimson)); border-color: rgba(255,255,255,.4); color: #fff; }
+#view-progress .danger-zone { color: #e6dde1; }
+#view-progress .danger-zone h3 { color: var(--white); }
 /* Locked lessons on the path */
 .trail-node.is-locked { cursor: not-allowed; }
 .trail-node.is-locked .node-disc { opacity: .55; filter: grayscale(.35); }

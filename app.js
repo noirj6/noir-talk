@@ -599,8 +599,10 @@ function renderProgress() {
   $('#levelTrack').setAttribute('aria-valuenow', lv.pct);
   const streak = currentStreak();
   $('#streakBig').textContent = streak;
+  const streakUnit = $('#streakUnit');
+  if (streakUnit) streakUnit.textContent = streak === 1 ? 'day' : 'days';
   $('#streakNote').textContent = streak > 0
-    ? 'Your recent learning days, including available rest days.'
+    ? 'The last 7 days — a tick means a lesson was finished that day.'
     : 'Your learning days will appear here.';
   const week = $('#weekRow');
   week.innerHTML = '';
@@ -729,7 +731,22 @@ function buildQuestions(data) {
     const wrongs = shuffle(targetPool.filter((x) => x !== es)).slice(0, 3);
     qs.push({ kind: 'choice', promptLang: 'gloss', prompt: en, answer: es, choices: shuffle([es, ...wrongs]), speakText: es });
   });
-  (data.builds || []).forEach((b) => {
+  const builds = [...(data.builds || [])];
+  if (!builds.length) {
+    // Every lesson (including Lesson 1) gets tappable sentence-building tiles:
+    // build a short phrase from the lesson words themselves.
+    const multi = data.words.filter(([es]) => es.trim().split(/\s+/).length >= 2);
+    const source = multi.length ? multi : data.words;
+    source.slice(0, 2).forEach(([es, en]) => {
+      const words = es.trim().split(/\s+/).filter(Boolean);
+      if (words.length >= 2) builds.push({ es: words, en });
+    });
+    if (!builds.length && data.words.length >= 2) {
+      const [a, b] = data.words;
+      builds.push({ es: [a[0], b[0]], en: `${a[1]} + ${b[1]}` });
+    }
+  }
+  builds.forEach((b) => {
     const distractors = shuffle(ALL_WORDS.map((w) => w.es.split(' ')[0]).filter((x) => !b.es.includes(x))).slice(0, 2);
     qs.push({ kind: 'build', prompt: b.en, answerWords: b.es, answerText: b.es.join(' '), tiles: shuffle([...b.es, ...distractors]), speakText: b.es.join(' ') });
   });
@@ -820,7 +837,7 @@ function renderQuestion() {
     $('#lessonTrack').setAttribute('aria-valuenow', 0);
     $('#lessonCount').textContent = `1 / ${lesson.questions.length}`;
     const firstQ = lesson.questions[0];
-    $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title} · +${Math.max(0, state.xp - (lesson.xpStart || state.xp))} XP` + (firstQ && firstQ.review ? ' · Review first' : '');
+    $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title} · +${Math.max(0, state.xp - (typeof lesson.xpStart === 'number' ? lesson.xpStart : state.xp))} XP` + (firstQ && firstQ.review ? ' · Review first' : '');
     $('#lessonIntro').hidden = true;
     $('#questionArea').hidden = false;
     $('#lessonComplete').hidden = true;
@@ -849,7 +866,7 @@ function renderQuestion() {
   $('#lessonBar').style.width = `${Math.round((lesson.index / total) * 100)}%`;
   $('#lessonTrack').setAttribute('aria-valuenow', Math.round((lesson.index / total) * 100));
   $('#lessonCount').textContent = `${lesson.index + 1} / ${total}`;
-  $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title} · +${Math.max(0, state.xp - (lesson.xpStart || state.xp))} XP` + (q.review ? ' · Review' : '');
+  $('#lessonMeta').textContent = `${lesson.data.unitTitle} · ${lesson.data.title} · +${Math.max(0, state.xp - (typeof lesson.xpStart === 'number' ? lesson.xpStart : state.xp))} XP` + (q.review ? ' · Review' : '');
   $('#questionArea').hidden = false;
   $('#lessonComplete').hidden = true;
   $('#lessonFooter').hidden = false;
@@ -1024,13 +1041,29 @@ function checkAnswer() {
   fb.classList.toggle('is-wrong', !ok);
   $('#checkBtn').hidden = true;
   $('#feedbackTitle').textContent = ok ? '✓ Correct — well done.' : '✗ Not quite.';
-  $('#feedbackText').textContent = ok
-    ? (isRetry ? 'Nice recovery. Keep going.' : q.kind === 'build' ? `“${q.answerText}” — +${XP_PER_CORRECT} XP.` : q.kind === 'dictation' ? `You typed it right — +${XP_PER_CORRECT} XP. Now say it aloud once.` : `+${XP_PER_CORRECT} XP. Keep going.`)
-    : (q.kind === 'build'
-      ? `The sentence is: “${q.answerText}” (${q.prompt})`
+  // First miss: do not reveal the answer. The learner gets the same question
+  // again via Try again and finds it themselves. Only a second miss (on the
+  // retry) reveals the correct answer, then Continue moves on without XP.
+  const revealAnswer = !ok && isRetry;
+  if (ok) {
+    $('#feedbackText').textContent = isRetry
+      ? 'Nice recovery. Keep going.'
+      : q.kind === 'build' ? `“${q.answerText}” — +${XP_PER_CORRECT} XP.`
+      : q.kind === 'dictation' ? `You typed it right — +${XP_PER_CORRECT} XP. Now say it aloud once.`
+      : `+${XP_PER_CORRECT} XP. Keep going.`;
+  } else if (!revealAnswer) {
+    $('#feedbackText').textContent = q.kind === 'dictation'
+      ? 'Listen again, then try again — you can do this.'
+      : q.kind === 'build'
+        ? 'Not in that order yet. Tap “Try again”, move the tiles, and build it step by step.'
+        : 'Look at the choices again and tap “Try again”.';
+  } else {
+    $('#feedbackText').textContent = q.kind === 'build'
+      ? `The sentence is: “${q.answerText}” (${q.prompt}). Tap Continue when ready.`
       : q.kind === 'dictation'
-        ? `It was: “${q.answer}”. Listen again and say it aloud.`
-        : `The correct answer is: “${q.answer}”.`);
+        ? `It was: “${q.answer}”. Listen again and say it aloud, then tap Continue.`
+        : `The correct answer is: “${q.answer}”. Tap Continue when ready.`;
+  }
   const phraseEl = $('#practicePhrase');
   phraseEl.textContent = q.speakText;
   phraseEl.classList.remove('is-hidden-phrase');
@@ -1133,14 +1166,21 @@ function finishLesson() {
   state.lastDay = tk;
   saveState();
 
+  // Completion screen always shows a full bar and the XP actually earned
+  // in this lesson run (correct first-try answers only, no retry XP).
+  const earnedXp = Math.max(0, (state.xp || 0) - (typeof lesson.xpStart === 'number' ? lesson.xpStart : (state.xp || 0)));
+  const totalQuestions = lesson.questions.length;
+  $('#lessonBar').style.width = '100%';
+  $('#lessonTrack').setAttribute('aria-valuenow', 100);
+  $('#lessonCount').textContent = `${totalQuestions} / ${totalQuestions}`;
   $('#questionArea').hidden = true;
   $('#lessonFooter').hidden = true;
   $('#lessonComplete').hidden = false;
   $('#completeStars').innerHTML = starsHtml(stars);
   $('#completeTitle').textContent = stars === 3 ? 'Perfect lesson.' : stars === 2 ? 'Lesson complete.' : 'Lesson finished.';
   $('#completeCopy').textContent = `${data.title} is complete. Return whenever you like.`;
-  $('#completeXp').textContent = `+${lesson.correct * XP_PER_CORRECT} XP`;
-  $('#completeAccuracy').textContent = `${lesson.correct} of ${lesson.total} correct first try`;
+  $('#completeXp').textContent = `+${earnedXp} XP`;
+  $('#completeAccuracy').textContent = `${lesson.correct} of ${lesson.total} correct first try · ${totalQuestions} questions`;
   const idx = ALL_LESSONS.findIndex((l) => l.id === data.id);
   const nextLesson = ALL_LESSONS[idx + 1] || null;
   const nextBtn = $('#completeNext');
