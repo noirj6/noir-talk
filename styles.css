@@ -450,6 +450,20 @@ body.is-onboarding { overflow: hidden; }
 .onboard-code-resend { flex: 0 0 auto; min-height: 40px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .05); color: var(--white); font-size: 13px; font-weight: 700; cursor: pointer; }
 .onboard-code-input { text-align: center; font-size: 22px; font-weight: 800; letter-spacing: .32em; }
 .onboard-back { display: block; margin: 16px auto 0; min-height: 44px; padding: 8px 12px; border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 600; cursor: pointer; }
+/* Local account: password show/hide + checking state */
+.onboard-password-row { display: flex; gap: 8px; align-items: stretch; }
+.onboard-password-row .onboard-input { flex: 1 1 auto; min-width: 0; }
+.onboard-password-toggle { flex: 0 0 auto; min-width: 64px; min-height: 54px; padding: 0 14px; border-radius: 16px; border: 1px solid var(--line-soft); background: rgba(255,255,255,.05); color: var(--white); font-size: 13px; font-weight: 700; cursor: pointer; }
+.onboard-password-toggle:hover { border-color: rgba(185,14,46,.6); }
+.onboard-password-toggle[aria-pressed="true"] { border-color: rgba(220,40,70,.9); background: linear-gradient(145deg, rgba(185,14,46,.28), rgba(55,4,14,.18)); }
+#onboardContinue[aria-busy="true"] { opacity: .75; cursor: wait; }
+/* Start: course + path directly, no hero/progress blocks in the way */
+.learn-head { padding: 22px 0 6px; }
+.learn-head h1 { margin: 4px 0 6px; font-family: 'Manrope', sans-serif; font-weight: 800; font-size: clamp(30px, 5vw, 44px); line-height: 1.05; letter-spacing: -.03em; }
+.learn-progress-line { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.55; }
+.learn-extra-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.learn-extra-actions .button { min-height: 46px; padding: 12px 18px; font-size: 14px; }
+#view-learn .unit:first-child { margin-top: 22px; }
 /* Locked lessons on the path */
 .trail-node.is-locked { cursor: not-allowed; }
 .trail-node.is-locked .node-disc { opacity: .55; filter: grayscale(.35); }

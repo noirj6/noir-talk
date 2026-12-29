@@ -20,15 +20,16 @@
       <div class="onboard-step" data-step="account">
         <p class="onboard-eyebrow">House two · The NOIR family</p>
         <h1>Learn a language,<br><em>step by step.</em></h1>
-        <p class="onboard-copy">Choose a demo sign-in. Your progress is saved only in this browser.</p>
+        <p class="onboard-copy">Create your local account or sign in. Your progress is saved only in this browser.</p>
         <div class="onboard-signin-options" role="radiogroup" aria-label="How do you want to sign in?">
-          <button type="button" class="onboard-signin is-selected" data-method="apple" role="radio" aria-checked="true"><span class="onboard-signin-icon" aria-hidden="true">A</span><span class="onboard-signin-text"><strong>Apple / iCloud</strong><small>Demo with an iCloud email</small></span></button>
-          <button type="button" class="onboard-signin" data-method="google" role="radio" aria-checked="false"><span class="onboard-signin-icon" aria-hidden="true">G</span><span class="onboard-signin-text"><strong>Google / Email</strong><small>Demo with an email address</small></span></button>
+          <button type="button" class="onboard-signin is-selected" data-method="apple" role="radio" aria-checked="true"><span class="onboard-signin-icon" aria-hidden="true">A</span><span class="onboard-signin-text"><strong>Apple / iCloud</strong><small>With your iCloud email — saved only on this device</small></span></button>
+          <button type="button" class="onboard-signin" data-method="google" role="radio" aria-checked="false"><span class="onboard-signin-icon" aria-hidden="true">G</span><span class="onboard-signin-text"><strong>Google / Email</strong><small>With an email and a password you choose here</small></span></button>
         </div>
         <div id="appleBlock">
           <label class="onboard-label" for="onboardApple">Apple ID / iCloud email</label>
           <input class="onboard-input" id="onboardApple" type="email" autocomplete="email" inputmode="email" placeholder="you@icloud.com">
           <p class="onboard-error" id="appleError" role="alert" hidden>Please enter a valid email address.</p>
+          <p class="onboard-safety">No real Apple account is connected. This stays only on this device — never enter your real Apple or iCloud password here.</p>
         </div>
         <div id="googleBlock" hidden>
           <label class="onboard-label" for="onboardEmail">Google email address</label>
@@ -36,29 +37,26 @@
           <p class="onboard-error" id="emailError" role="alert" hidden>Please enter a valid email address.</p>
         </div>
         <div id="passwordBlock" hidden>
-          <label class="onboard-label onboard-password-label" for="onboardPassword">Demo password</label>
-          <input class="onboard-input" id="onboardPassword" type="password" autocomplete="off" placeholder="Make up a demo password" aria-describedby="passwordNote">
-          <p class="onboard-safety" id="passwordNote">Demo only: make up a password. Never enter your real Apple or Google password here.</p>
-          <p class="onboard-error" id="passwordError" role="alert" hidden>Please enter a made-up demo password.</p>
+          <label class="onboard-label onboard-password-label" for="onboardPassword">Password (at least 8 characters)</label>
+          <div class="onboard-password-row">
+            <input class="onboard-input" id="onboardPassword" type="password" autocomplete="new-password" placeholder="Choose a password for this device" aria-describedby="passwordNote">
+            <button type="button" class="onboard-password-toggle" id="passwordToggle" aria-pressed="false" aria-label="Show password">Show</button>
+          </div>
+          <p class="onboard-safety" id="passwordNote">This password is only for this device. Never use your real Apple or Google password here.</p>
+          <p class="onboard-error" id="passwordError" role="alert" hidden>Please use at least 8 characters.</p>
+          <div id="confirmBlock">
+            <label class="onboard-label onboard-password-label" for="onboardPasswordConfirm">Repeat password</label>
+            <div class="onboard-password-row">
+              <input class="onboard-input" id="onboardPasswordConfirm" type="password" autocomplete="new-password" placeholder="Repeat the same password" aria-describedby="confirmNote">
+              <button type="button" class="onboard-password-toggle" id="passwordConfirmToggle" aria-pressed="false" aria-label="Show repeated password">Show</button>
+            </div>
+            <p class="onboard-safety" id="confirmNote">Both entries must match.</p>
+            <p class="onboard-error" id="confirmError" role="alert" hidden>The passwords do not match. Please type the same password twice.</p>
+          </div>
+          <p class="onboard-error" id="accountError" role="alert" hidden></p>
         </div>
-        <button class="button button--primary onboard-cta" id="onboardContinue" type="button">Continue</button>
-        <p class="onboard-fine">No real account is connected. Your demo password and email are not sent or saved. Only your learning progress stays in this browser.</p>
-      </div>
-
-      <div class="onboard-step" data-step="code" hidden>
-        <p class="onboard-eyebrow">Confirm it’s you · Demo</p>
-        <h2>Enter the demo code</h2>
-        <p class="onboard-copy">No email was sent and no real account is verified. Enter the demo code shown on this device.</p>
-        <div class="onboard-code-demo" aria-label="Demo code shown on this device">
-          <span id="demoCode">••••••</span>
-          <button type="button" class="onboard-code-resend" id="codeResend">New code</button>
-        </div>
-        <label class="onboard-label" for="codeInput">6-digit demo code</label>
-        <input class="onboard-input onboard-code-input" id="codeInput" type="text" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••••" aria-describedby="codeNote">
-        <p class="onboard-safety" id="codeNote">Never enter a real Apple or Google code here.</p>
-        <p class="onboard-error" id="codeError" role="alert" hidden>That code doesn’t match. Try the demo code shown above.</p>
-        <button class="button button--primary onboard-cta" id="codeContinue" type="button" disabled>Confirm code</button>
-        <button type="button" class="onboard-back" id="codeBack">← Use a different sign-in</button>
+        <button class="button button--primary onboard-cta" id="onboardContinue" type="button" disabled>Continue</button>
+        <p class="onboard-fine">This account stays on this device because this page has no server. For one account on every device, a backend would be needed later. Your password is hashed locally and never sent.</p>
       </div>
 
       <div class="onboard-step" data-step="why" hidden>
@@ -139,35 +137,18 @@
     <main id="mainView">
       <!-- ============ LEARN VIEW ============ -->
       <section id="view-learn" class="view">
-        <div class="hero reveal">
-          <div class="hero-text">
-            <p class="eyebrow">House two · The NOIR family</p>
-            <h1>Learn <span id="heroLanguage">Spanish</span>,<br><em>step by step.</em></h1>
-            <p class="hero-copy">Listen, speak and remember — one short session at a time. Your progress stays on this device.</p>
-            <div class="hero-actions">
-              <button class="button button--primary" id="continueBtn" type="button">Start today’s shadow</button>
-              <button class="button button--ghost" data-view="words" type="button">Browse words</button>
-            </div>
+        <div class="learn-head">
+          <p class="eyebrow">Your course</p>
+          <h1 id="learnTitle">Spanish</h1>
+          <p class="learn-progress-line" id="learnProgressLine">Lesson 1 is open. Finish it to unlock the next one.</p>
+          <div class="learn-extra-actions">
+            <button class="button button--primary" id="continueBtn" type="button">Start today’s shadow</button>
+            <button class="button button--ghost" id="openDictation" type="button">Dictation</button>
+            <button class="button button--ghost" id="openScene" type="button">Scene</button>
+            <button class="button button--ghost" id="openReview" type="button">Review</button>
           </div>
-          <aside class="today-card glass" aria-labelledby="todayTitle">
-            <p class="section-kicker">Your practice</p>
-            <h2 id="todayTitle">Every small step counts.</h2>
-            <p class="goal-text" id="dailyMessage">One short session is enough for today.</p>
-            <div class="today-stats today-stats--honest">
-              <div><strong id="spokenMinutes">0</strong><span>minutes spoken<br>(self-reported)</span></div>
-              <div><strong id="recalledSentences">0</strong><span>phrases recalled<br>(self-confirmed)</span></div>
-              <div><strong id="learnedDays">0</strong><span>days learned<br>in total</span></div>
-            </div>
-            <p class="today-level-line"><span id="todayLevel">Level 1</span> · <span id="todayRank">Newcomer</span> · <span id="todayStreak">0 days</span> streak</p>
-          </aside>
         </div>
-        <section class="practice-modes" aria-label="Other ways to practice">
-          <button type="button" class="mode-card" id="openDictation"><span>LISTEN &amp; WRITE</span><strong>Dictation</strong><small>Hear it, fill the gap, say it aloud.</small></button>
-          <button type="button" class="mode-card" id="openScene"><span>ORIGINAL JAPANESE SCENE</span><strong>A quiet morning</strong><small>Short story. Everyday phrases.</small></button>
-          <button type="button" class="mode-card" id="openReview"><span>YOUR NEXT STEP</span><strong>Review</strong><small>Give challenging phrases another look.</small></button>
-        </section>
         <div id="path"></div>
-        <div class="learn-more"><button type="button" class="button button--ghost" id="moreBtn" aria-expanded="false">Today’s practice &amp; modes</button></div>
       </section>
 
       <!-- ============ WORDS VIEW ============ -->
