@@ -438,20 +438,34 @@ function renderPath() {
       <p class="unit-desc">${unit.desc}</p>
       <div class="path-row"></div>`;
     const row = section.querySelector('.path-row');
+    const offsets = [0, 52, 84, 52, 0, -52, -84, -52];
     unit.lessons.forEach((lesson, i) => {
       const stars = state.stars[lesson.id] || 0;
       const isNext = lesson.id === nextId && !stars;
+      const isLocked = !stars && !isNext && ALL_LESSONS.findIndex((l) => l.id === lesson.id) > ALL_LESSONS.findIndex((l) => l.id === nextId);
+      const wrap = document.createElement('div');
+      wrap.className = 'path-step';
+      wrap.style.setProperty('--off', `${offsets[i % offsets.length]}px`);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `lesson-node${isNext ? ' is-current' : ''}`;
-      btn.innerHTML = `
+      btn.className = `lesson-node node-round${isNext ? ' is-current' : ''}${stars ? ' is-done' : ''}${isLocked ? ' is-locked' : ''}`;
+      btn.setAttribute('aria-label', `${lesson.title}. ${lesson.sub}${stars ? '. Completed' : isNext ? '. Up next' : isLocked ? '. Locked — finish the lesson before' : ''}`);
+      const glyph = stars ? '✓' : isNext ? '▶' : isLocked ? '🔒' : String(i + 1);
+      btn.innerHTML = `<span class="node-glyph">${glyph}</span>`;
+      btn.addEventListener('click', () => {
+        if (isLocked) { toast(`Finish “${ALL_LESSONS.find((l) => l.id === nextId)?.title || 'the lesson before'}” first — one step at a time.`); return; }
+        startLesson(lesson.id);
+      });
+      const cap = document.createElement('div');
+      cap.className = 'node-caption';
+      cap.innerHTML = `
         ${isNext ? '<span class="node-state is-next">Up next</span>' : stars ? '<span class="node-state">Done</span>' : ''}
-        <span class="node-index">Lesson ${i + 1}</span>
         <span class="node-title">${lesson.title}</span>
         <span class="node-sub">${lesson.sub}</span>
         <span class="node-stars">${starsHtml(stars)}</span>`;
-      btn.addEventListener('click', () => startLesson(lesson.id));
-      row.appendChild(btn);
+      wrap.appendChild(btn);
+      wrap.appendChild(cap);
+      row.appendChild(wrap);
     });
     wrap.appendChild(section);
   });
