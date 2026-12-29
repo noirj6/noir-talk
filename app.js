@@ -244,6 +244,7 @@ function todayKey(offsetDays = 0) {
 function defaultState() {
   return {
     course: 'es',
+    profile: null, // { method:'email'|'apple', email, why, heard, at } after first sign-in
     showPronunciation: true,
     startedAt: todayKey(),
     spokenSeconds: 0,
@@ -434,19 +435,23 @@ function renderPath() {
       const stars = state.stars[lesson.id] || 0;
       const isNext = lesson.id === nextId && !stars;
       const done = stars > 0;
+      const locked = !done && !isNext;
       const row = document.createElement('div');
       row.className = 'trail-row';
       row.style.setProperty('--off', off + 'px');
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `trail-node${isNext ? ' is-current' : ''}${done ? ' is-done' : ''}`;
-      btn.setAttribute('aria-label', `Lesson ${i + 1}: ${lesson.title}${isNext ? ' (up next)' : done ? ' (completed)' : ''}`);
+      btn.className = `trail-node${isNext ? ' is-current' : ''}${done ? ' is-done' : ''}${locked ? ' is-locked' : ''}`;
+      btn.setAttribute('aria-label', `Lesson ${i + 1}: ${lesson.title}${isNext ? ' (up next)' : done ? ' (completed)' : locked ? ' (locked — finish the lesson before it)' : ''}`);
       btn.innerHTML = `
         ${isNext ? '<span class="node-state is-next">Start here</span>' : ''}
-        <span class="node-disc">${done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `<span>${i + 1}</span>`}</span>
+        <span class="node-disc">${done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : locked ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 10V8a5 5 0 0 1 10 0v2" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><rect x="5" y="10" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="15" r="1.8" fill="currentColor"/></svg>' : `<span>${i + 1}</span>`}</span>
         <span class="node-caption"><strong>${lesson.title}</strong><span>${lesson.sub}</span></span>
         <span class="node-stars">${starsHtml(stars)}</span>`;
-      btn.addEventListener('click', () => startLesson(lesson.id));
+      btn.addEventListener('click', () => {
+        if (locked) { toast('Locked — finish the lesson before this one first.'); return; }
+        startLesson(lesson.id);
+      });
       row.appendChild(btn);
       trail.appendChild(row);
     });
@@ -681,6 +686,14 @@ function buildQuestions(data) {
 function startLesson(lessonId) {
   const data = ALL_LESSONS.find((l) => l.id === lessonId);
   if (!data) return;
+  // Lessons unlock in order: a lesson can only start when every lesson
+  // before it in the current course is finished (no skipping ahead).
+  const idx = ALL_LESSONS.findIndex((l) => l.id === lessonId);
+  const blockedBy = idx > 0 ? ALL_LESSONS.slice(0, idx).find((l) => !state.stars[l.id]) : null;
+  if (blockedBy) {
+    toast(`Locked — finish “${blockedBy.title}” first.`);
+    return;
+  }
   const questions = buildQuestions(data);
   // 1 listening question: hear the word, choose its meaning (text fallback if no voice).
   const listenWord = data.words[Math.floor(Math.random() * data.words.length)];
@@ -1189,6 +1202,125 @@ renderStats();
 renderPath();
 renderWords();
 renderProgress();
+
+/* ---------- First-visit onboarding (demo sign-in, stored on this device) ----------
+   GitHub Pages has no server, so there is no real account behind it: the same
+   flow as a learning app (sign in → why → where heard → language), but the
+   profile and all progress stay in this browser. No password is ever asked. */
+const ONBOARD_STEPS = ['account', 'why', 'heard', 'language', 'done'];
+let onboardDraft = { method: null, email: '', why: null, heard: null, course: null };
+function onboardShow(step) {
+  ONBOARD_STEPS.forEach((s) => {
+    const el = document.querySelector(`#onboarding .onboard-step[data-step="${s}"]`);
+    if (el) el.hidden = s !== step;
+  });
+  const idx = ONBOARD_STEPS.indexOf(step);
+  const bar = $('#onboardBar');
+  if (bar) bar.style.width = `${Math.round(((idx + 1) / ONBOARD_STEPS.length) * 100)}%`;
+  const first = document.querySelector(`#onboarding .onboard-step[data-step="${step}"] input, #onboarding .onboard-step[data-step="${step}"] button:not([disabled])`);
+  if (first) first.focus({ preventScroll: true });
+}
+function onboardFinish() {
+  state.profile = {
+    method: onboardDraft.method,
+    email: onboardDraft.email || '',
+    why: onboardDraft.why,
+    heard: onboardDraft.heard,
+    at: todayKey(),
+  };
+  if (onboardDraft.course) {
+    state.course = onboardDraft.course;
+    setCourse(state.course);
+    languageSelect.value = state.course;
+  }
+  saveState();
+  renderStats();
+  renderPath();
+  renderWords();
+  renderProgress();
+  const welcome = $('#onboardWelcomeText');
+  if (welcome) welcome.textContent = `Your first ${currentCourse.name} lesson is unlocked. One short session a day is enough.`;
+  onboardShow('done');
+}
+function onboardPick(container, onPick) {
+  if (!container) return;
+  container.querySelectorAll('.onboard-option').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      container.querySelectorAll('.onboard-option').forEach((b) => {
+        b.classList.remove('is-selected');
+        b.setAttribute('aria-checked', 'false');
+      });
+      btn.classList.add('is-selected');
+      btn.setAttribute('aria-checked', 'true');
+      onPick(btn.dataset.value);
+    });
+  });
+}
+function initOnboarding() {
+  const root = $('#onboarding');
+  if (!root || state.profile) return;
+  root.hidden = false;
+  document.body.classList.add('is-onboarding');
+  // Language options (all six courses).
+  const langWrap = $('#onboardLanguages');
+  if (langWrap) {
+    COURSES.forEach((c) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'onboard-option onboard-language';
+      b.dataset.value = c.code;
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-checked', 'false');
+      b.innerHTML = `<span class="onboard-lang-name">${c.name}</span><span class="onboard-lang-native">${c.native}</span>`;
+      langWrap.appendChild(b);
+    });
+  }
+  $('#emailForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('#onboardEmail');
+    const err = $('#emailError');
+    const value = (input?.value || '').trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+      if (err) err.hidden = false;
+      input?.focus();
+      return;
+    }
+    if (err) err.hidden = true;
+    onboardDraft.method = 'email';
+    onboardDraft.email = value;
+    onboardShow('why');
+  });
+  $('#appleContinue')?.addEventListener('click', () => {
+    onboardDraft.method = 'apple';
+    onboardDraft.email = '';
+    onboardShow('why');
+  });
+  onboardPick(document.querySelector('#onboarding .onboard-step[data-step="why"] .onboard-options'), (v) => {
+    onboardDraft.why = v;
+    const btn = $('#whyContinue');
+    if (btn) btn.disabled = false;
+  });
+  $('#whyContinue')?.addEventListener('click', () => onboardShow('heard'));
+  onboardPick(document.querySelector('#onboarding .onboard-step[data-step="heard"] .onboard-options'), (v) => {
+    onboardDraft.heard = v;
+    const btn = $('#heardContinue');
+    if (btn) btn.disabled = false;
+  });
+  $('#heardContinue')?.addEventListener('click', () => onboardShow('language'));
+  onboardPick(langWrap, (v) => {
+    onboardDraft.course = v;
+    const btn = $('#languageContinue');
+    if (btn) btn.disabled = false;
+  });
+  $('#languageContinue')?.addEventListener('click', onboardFinish);
+  $('#onboardStart')?.addEventListener('click', () => {
+    root.hidden = true;
+    document.body.classList.remove('is-onboarding');
+    showView('learn');
+  });
+  onboardShow('account');
+}
+initOnboarding();
 /* Rebuild the winding path when the viewport crosses a breakpoint, so the
    offsets and the connector curve always match the current width. */
 let lastPathScale = window.innerWidth <= 640 ? 0.5 : window.innerWidth <= 900 ? 0.8 : 1;

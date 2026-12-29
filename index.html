@@ -11,6 +11,72 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
+  <!-- ============ ONBOARDING (first visit only) ============ -->
+  <section id="onboarding" hidden aria-label="Welcome to NOIR Talk">
+    <div class="onboard-card">
+      <div class="onboard-brand"><span class="brand-word">NOIR</span><span class="brand-period">.</span><span class="brand-sub">Talk</span></div>
+      <div class="onboard-progress" aria-hidden="true"><span id="onboardBar"></span></div>
+
+      <div class="onboard-step" data-step="account">
+        <p class="onboard-eyebrow">House two · The NOIR family</p>
+        <h1>Learn a language,<br><em>step by step.</em></h1>
+        <p class="onboard-copy">Create your free account to save your progress on this device.</p>
+        <form id="emailForm" novalidate>
+          <label class="onboard-label" for="onboardEmail">Email address</label>
+          <input class="onboard-input" id="onboardEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+          <p class="onboard-error" id="emailError" role="alert" hidden>Please enter a valid email address.</p>
+          <button class="button button--primary onboard-cta" id="emailContinue" type="submit">Continue with email</button>
+        </form>
+        <div class="onboard-or" aria-hidden="true"><span>or</span></div>
+        <button class="button button--ghost onboard-cta" id="appleContinue" type="button">Continue with Apple</button>
+        <p class="onboard-fine">Demo sign-in: no password is asked and nothing leaves this device.</p>
+      </div>
+
+      <div class="onboard-step" data-step="why" hidden>
+        <p class="onboard-eyebrow">Almost there</p>
+        <h2>Why do you want to learn?</h2>
+        <p class="onboard-copy">Pick what fits you best — you can change it later.</p>
+        <div class="onboard-options" role="radiogroup" aria-label="Why do you want to learn?">
+          <button type="button" class="onboard-option" data-value="travel" role="radio" aria-checked="false">✈️ Travel</button>
+          <button type="button" class="onboard-option" data-value="work" role="radio" aria-checked="false">💼 Work &amp; school</button>
+          <button type="button" class="onboard-option" data-value="family" role="radio" aria-checked="false">❤️ Family &amp; friends</button>
+          <button type="button" class="onboard-option" data-value="anime" role="radio" aria-checked="false">🎬 Anime, series &amp; music</button>
+          <button type="button" class="onboard-option" data-value="brain" role="radio" aria-checked="false">🧠 Just for fun</button>
+        </div>
+        <button class="button button--primary onboard-cta" id="whyContinue" type="button" disabled>Continue</button>
+      </div>
+
+      <div class="onboard-step" data-step="heard" hidden>
+        <p class="onboard-eyebrow">Almost there</p>
+        <h2>Where did you hear about NOIR Talk?</h2>
+        <p class="onboard-copy">Short answer helps us know where to show up next.</p>
+        <div class="onboard-options" role="radiogroup" aria-label="Where did you hear about NOIR Talk?">
+          <button type="button" class="onboard-option" data-value="friend" role="radio" aria-checked="false">👥 A friend told me</button>
+          <button type="button" class="onboard-option" data-value="youtube" role="radio" aria-checked="false">▶️ YouTube</button>
+          <button type="button" class="onboard-option" data-value="tiktok" role="radio" aria-checked="false">🎵 TikTok / social media</button>
+          <button type="button" class="onboard-option" data-value="noir" role="radio" aria-checked="false">⬛ NOIR streaming site</button>
+          <button type="button" class="onboard-option" data-value="search" role="radio" aria-checked="false">🔎 Search online</button>
+        </div>
+        <button class="button button--primary onboard-cta" id="heardContinue" type="button" disabled>Continue</button>
+      </div>
+
+      <div class="onboard-step" data-step="language" hidden>
+        <p class="onboard-eyebrow">Your course</p>
+        <h2>What do you want to learn?</h2>
+        <p class="onboard-copy">Start here — you can switch languages anytime.</p>
+        <div class="onboard-options onboard-languages" id="onboardLanguages" role="radiogroup" aria-label="Choose a language"></div>
+        <button class="button button--primary onboard-cta" id="languageContinue" type="button" disabled>Start learning</button>
+      </div>
+
+      <div class="onboard-step" data-step="done" hidden>
+        <div class="onboard-check" aria-hidden="true">✓</div>
+        <h2>Welcome to NOIR Talk<span class="red-period">.</span></h2>
+        <p class="onboard-copy" id="onboardWelcomeText">Your first lesson is unlocked. One short session a day is enough.</p>
+        <button class="button button--primary onboard-cta" id="onboardStart" type="button">Open my learning path</button>
+      </div>
+    </div>
+  </section>
+
   <div class="app-shell">
 
     <header class="topbar" aria-label="Main navigation">
