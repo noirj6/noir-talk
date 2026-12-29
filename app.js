@@ -489,9 +489,16 @@ function startSpeaking(q) {
     const heard = ((e.results[0] && e.results[0][0] && e.results[0][0].transcript) || '').trim();
     const ok = !!heard && normText(heard) === normText(target);
     if (ok) {
+      // The learner just said it correctly themselves — now the target
+      // text may appear (it stays hidden until a correct answer).
+      revealSpeakingTarget(target);
       setSpeakResult(`✓ Yes! You said: “${heard}” — that matches. Well spoken.`, 'ok');
     } else if (heard) {
-      setSpeakResult(`Heard: “${heard}”. Not quite yet — listen once more and try again.`, 'retry');
+      // Usable next step without leaking the answer text: compare word
+      // counts only (the phrase text stays hidden until correct/2nd miss).
+      const heardWords = normText(heard).split(' ').filter(Boolean).length;
+      const targetWords = normText(target).split(' ').filter(Boolean).length;
+      setSpeakResult(`Heard: “${heard}” (${heardWords} word${heardWords === 1 ? '' : 's'}). Not quite yet — the phrase has ${targetWords} word${targetWords === 1 ? '' : 's'}. Listen slowly, then try again.`, 'retry');
     } else {
       setSpeakResult('Nothing heard. Tap the microphone and say it clearly.', 'retry');
     }
@@ -535,6 +542,7 @@ function wireSpeaking(q) {
   const meaningEl = $('#speakMeaning');
   const note = $('#speakNote');
   const listenBtn = $('#speakListenBtn');
+  const slowBtn = $('#speakSlowBtn');
   const micBtn = $('#speakMicBtn');
   if (label) label.textContent = q.kind === 'dictation' ? 'Listen, then say it aloud' : `Say it aloud — ${currentCourse.name}`;
   // The target phrase must never be readable before the learner answers —
@@ -555,6 +563,13 @@ function wireSpeaking(q) {
       setSpeakResult('Listen… now tap the microphone and say it aloud yourself.', '');
     };
   }
+  if (slowBtn) {
+    slowBtn.onclick = () => {
+      stopSpeakingListen();
+      speak(target, 0.62);
+      setSpeakResult('Listen slowly… then tap the microphone and say it aloud.', '');
+    };
+  }
   if (micBtn) {
     micBtn.onclick = () => {
       if (speakRecognition) { stopSpeakingListen(); setSpeakResult('Stopped. Tap again when ready.', 'retry'); return; }
@@ -566,9 +581,10 @@ function wireSpeaking(q) {
 }
 
 // Reveal the speaking target only after a correct answer or the second miss.
-function revealSpeakingTarget() {
+function revealSpeakingTarget(text) {
   const targetEl = $('#speakTarget');
   if (!targetEl) return;
+  if (text) targetEl.textContent = text;
   targetEl.classList.remove('is-hidden-phrase');
   targetEl.setAttribute('aria-hidden', 'false');
 }
@@ -918,12 +934,11 @@ function startLesson(lessonId) {
     return;
   }
   const questions = buildQuestions(data);
-  // 1 listening question: hear the word, choose its meaning (text fallback if no voice).
-  const listenWord = data.words[Math.floor(Math.random() * data.words.length)];
-  if (listenWord) {
+  // 2 listening questions: hear the word, choose its meaning (text fallback if no voice).
+  shuffle(data.words).slice(0, 2).forEach((listenWord) => {
     const wrongs = shuffle(ALL_WORDS.map((w) => w.en).filter((x) => x !== listenWord[1])).slice(0, 3);
     questions.push({ kind: 'listen', prompt: 'Listen, then choose the meaning.', answer: listenWord[1], choices: shuffle([listenWord[1], ...wrongs]), speakText: listenWord[0] });
-  }
+  });
   // 1 dictation: hear a phrase, type it, check, hear again (honest fallback: play button).
   const dictSource = (data.builds && data.builds.length)
     ? (() => { const b = data.builds[Math.floor(Math.random() * data.builds.length)]; const w = data.words.find((x) => normText(x[0]) === normText(b.es.join(' '))); return { target: b.es.join(' '), gloss: w ? w[1] : b.en }; })()
@@ -1244,12 +1259,14 @@ function checkAnswer() {
   phraseEl.setAttribute('aria-hidden', firstMiss ? 'true' : 'false');
   // Same rule for the free speaking area: the target text appears only
   // after a correct answer or the second miss — never before answering.
-  if (!firstMiss) revealSpeakingTarget();
+  if (!firstMiss) revealSpeakingTarget(q.speakText);
   const speakBtnEl = $('#practiceSpeak');
   // Listening stays available on a first miss too (audio only, no text shown).
   speakBtnEl.disabled = false;
   speakBtnEl.title = firstMiss ? 'Listen — the text stays hidden until your next try' : '';
   speakBtnEl.onclick = () => speak(q.speakText);
+  const slowBtnEl = $('#practiceSlow');
+  if (slowBtnEl) slowBtnEl.onclick = () => speak(q.speakText, 0.62);
   const micBtn = $('#practiceMic');
   const micOut = $('#practiceResult');
   if (micOut) micOut.textContent = '';

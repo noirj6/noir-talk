@@ -519,6 +519,7 @@ body.is-onboarding { overflow: hidden; }
 .provider-card:hover { border-color: rgba(185,14,46,.5); }
 .provider-card.is-selected { border-color: rgba(220,40,70,.9); background: linear-gradient(145deg, rgba(185,14,46,.28), rgba(55,4,14,.18)); }
 .provider-icon { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line-soft); background: rgba(255,255,255,.05); font-size: 20px; font-weight: 800; }
+.provider-icon--apple svg { width: 18px; height: 22px; fill: var(--white); }
 .provider-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .provider-text strong { font-size: 15px; font-weight: 700; }
 .provider-text small { font-size: 12px; color: var(--muted); font-weight: 500; }
