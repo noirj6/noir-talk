@@ -25,11 +25,30 @@
           <label class="onboard-label" for="onboardEmail">Email address</label>
           <input class="onboard-input" id="onboardEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
           <p class="onboard-error" id="emailError" role="alert" hidden>Please enter a valid email address.</p>
-          <button class="button button--primary onboard-cta" id="emailContinue" type="submit">Continue with email</button>
+          <label class="onboard-label" for="onboardPassword">Password</label>
+          <input class="onboard-input" id="onboardPassword" type="password" autocomplete="current-password" placeholder="Your password" required>
+          <p class="onboard-fine onboard-demo-note">Demo only — do not enter your real Apple or Google password. Nothing is sent or saved.</p>
+          <p class="onboard-error" id="passwordError" role="alert" hidden>Please enter a password with at least 4 characters.</p>
+          <button class="button button--primary onboard-cta" id="emailContinue" type="submit">Continue</button>
         </form>
         <div class="onboard-or" aria-hidden="true"><span>or</span></div>
         <button class="button button--ghost onboard-cta" id="appleContinue" type="button">Continue with Apple</button>
-        <p class="onboard-fine">Demo sign-in: no password is asked and nothing leaves this device.</p>
+        <p class="onboard-fine">Continue with Apple uses your Apple ID / iCloud account at Apple — NOIR Talk never asks for your Apple or iCloud password. This is a local demo profile on this device; progress stays in this browser.</p>
+      </div>
+
+      <div class="onboard-step" data-step="code" hidden>
+        <p class="onboard-eyebrow">Confirm it's you</p>
+        <h2>Enter the confirmation code</h2>
+        <p class="onboard-copy">We sent a code to <strong id="codeEmailEcho"></strong>. Type it here to confirm it's you.</p>
+        <p class="onboard-demo-code" id="demoCodeBox" role="status">Demo only: your code is shown here on this device — <strong id="demoCodeValue"></strong></p>
+        <form id="codeForm" novalidate>
+          <label class="onboard-label" for="onboardCode">Confirmation code</label>
+          <input class="onboard-input" id="onboardCode" type="text" inputmode="numeric" autocomplete="one-time-code" placeholder="6-digit code" maxlength="6" required>
+          <p class="onboard-error" id="codeError" role="alert" hidden>That code doesn't match. Please try again.</p>
+          <button class="button button--primary onboard-cta" id="codeContinue" type="submit">Confirm</button>
+        </form>
+        <button class="button button--ghost onboard-cta" id="codeResend" type="button">Send a new code</button>
+        <p class="onboard-fine">Demo only: this code is created on this device and nothing is sent anywhere. A real Google code needs a secure server later.</p>
       </div>
 
       <div class="onboard-step" data-step="why" hidden>

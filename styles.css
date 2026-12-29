@@ -435,6 +435,9 @@ body.is-onboarding { overflow: hidden; }
 .onboard-language { justify-content: space-between; }
 .onboard-lang-native { color: var(--muted); font-size: 14px; font-weight: 500; }
 .onboard-check { width: 72px; height: 72px; margin: 4px auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 800; color: var(--white); border: 1px solid rgba(220, 40, 70, .8); background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .2), rgba(255, 255, 255, .02) 55%), linear-gradient(160deg, rgba(185, 14, 46, .9), rgba(77, 6, 20, .95)); box-shadow: 0 0 0 8px rgba(185, 14, 46, .14); }
+/* Demo confirmation code (created on this device only, never sent) */
+.onboard-demo-code { margin: 0 0 16px; padding: 12px 14px; border-radius: 14px; border: 1px dashed rgba(220, 40, 70, .55); background: rgba(185, 14, 46, .10); color: var(--muted); font-size: 13px; line-height: 1.5; text-align: center; }
+.onboard-demo-code strong { color: var(--white); font-size: 18px; letter-spacing: .18em; }
 /* Locked lessons on the path */
 .trail-node.is-locked { cursor: not-allowed; }
 .trail-node.is-locked .node-disc { opacity: .55; filter: grayscale(.35); }

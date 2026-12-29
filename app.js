@@ -1207,8 +1207,20 @@ renderProgress();
    GitHub Pages has no server, so there is no real account behind it: the same
    flow as a learning app (sign in → why → where heard → language), but the
    profile and all progress stay in this browser. No password is ever asked. */
-const ONBOARD_STEPS = ['account', 'why', 'heard', 'language', 'done'];
+const ONBOARD_STEPS = ['account', 'code', 'why', 'heard', 'language', 'done'];
 let onboardDraft = { method: null, email: '', why: null, heard: null, course: null };
+let onboardCode = null; // demo confirmation code, created and checked on this device only
+function onboardNewCode() {
+  onboardCode = String(Math.floor(100000 + Math.random() * 900000));
+  const val = $('#demoCodeValue');
+  if (val) val.textContent = onboardCode;
+  const echo = $('#codeEmailEcho');
+  if (echo) echo.textContent = onboardDraft.email || 'your email';
+  const input = $('#onboardCode');
+  if (input) input.value = '';
+  const err = $('#codeError');
+  if (err) err.hidden = true;
+}
 function onboardShow(step) {
   ONBOARD_STEPS.forEach((s) => {
     const el = document.querySelector(`#onboarding .onboard-step[data-step="${s}"]`);
@@ -1286,9 +1298,41 @@ function initOnboarding() {
       return;
     }
     if (err) err.hidden = true;
-    onboardDraft.method = 'email';
+    // Demo password: checked once (length only), then discarded immediately.
+    // It is never saved, sent, logged or shown anywhere.
+    const pwInput = $('#onboardPassword');
+    const pwErr = $('#passwordError');
+    const pw = pwInput ? pwInput.value : '';
+    if (!pw || pw.length < 4) {
+      if (pwErr) pwErr.hidden = false;
+      pwInput?.focus();
+      return;
+    }
+    if (pwErr) pwErr.hidden = true;
+    if (pwInput) pwInput.value = '';
+    onboardDraft.method = 'google';
     onboardDraft.email = value;
+    onboardNewCode();
+    onboardShow('code');
+  });
+  $('#codeForm')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const input = $('#onboardCode');
+    const err = $('#codeError');
+    const value = (input?.value || '').trim();
+    if (!onboardCode || value !== onboardCode) {
+      if (err) err.hidden = false;
+      input?.focus();
+      input?.select();
+      return;
+    }
+    if (err) err.hidden = true;
+    onboardCode = null;
     onboardShow('why');
+  });
+  $('#codeResend')?.addEventListener('click', () => {
+    onboardNewCode();
+    $('#onboardCode')?.focus({ preventScroll: true });
   });
   $('#appleContinue')?.addEventListener('click', () => {
     onboardDraft.method = 'apple';
