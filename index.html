@@ -30,9 +30,9 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8 14.6 9.4 21.5 9.9 16.2 14.3 17.8 21.2 12 17.3 6.2 21.2 7.8 14.3 2.5 9.9 9.4 9.4Z"/></svg>
           <b id="statXp">0</b><span class="stat-label">XP</span>
         </span>
-        <span class="stat-pill" id="pillGoal" title="Today's goal">
+        <span class="stat-pill" id="pillGoal" title="Daily lesson">
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg>
-          <b id="statGoal">0/50</b>
+          <b id="statGoal">0/1</b>
         </span>
       </div>
     </header>
@@ -44,28 +44,30 @@
           <div class="hero-text">
             <p class="eyebrow">House two · The NOIR family</p>
             <h1>Learn <span id="heroLanguage">Spanish</span>,<br><em>step by step.</em></h1>
-            <p class="hero-copy">Short lessons, real words and sentences you can actually use. A few minutes a day is enough — your progress is saved on this device.</p>
+            <p class="hero-copy">Listen, speak and remember — one short session at a time. Your progress stays on this device.</p>
             <div class="hero-actions">
-              <button class="button button--primary" id="continueBtn" type="button">Continue learning</button>
+              <button class="button button--primary" id="continueBtn" type="button">Start today’s shadow</button>
               <button class="button button--ghost" data-view="words" type="button">Browse words</button>
             </div>
           </div>
           <aside class="today-card glass" aria-labelledby="todayTitle">
-            <p class="section-kicker">Today</p>
-            <h2 id="todayTitle">Your daily goal</h2>
-            <div class="goal-track" role="progressbar" aria-label="Daily goal progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="goalTrack">
-              <i id="goalBar"></i>
-            </div>
-            <p class="goal-text"><strong id="goalTextBig">0 XP</strong> <span id="goalTextSmall">of 50 XP today — finish a lesson to begin.</span></p>
-            <div class="today-stats">
-              <div><strong id="todayLevel">Level 1</strong><span id="todayRank">Newcomer</span></div>
-              <div><strong id="todayStreak">0 days</strong><span>current streak</span></div>
-              <div><strong id="todayLessons">0/15</strong><span>lessons done</span></div>
+            <p class="section-kicker">Your practice</p>
+            <h2 id="todayTitle">Every small step counts.</h2>
+            <p class="goal-text" id="dailyMessage">One short session is enough for today.</p>
+            <div class="today-stats today-stats--honest">
+              <div><strong id="spokenMinutes">0</strong><span>minutes spoken<br>(self-reported)</span></div>
+              <div><strong id="recalledSentences">0</strong><span>phrases recalled<br>(self-confirmed)</span></div>
+              <div><strong id="learnedDays">0</strong><span>days learned<br>in total</span></div>
             </div>
           </aside>
         </div>
-
+        <section class="practice-modes" aria-label="Other ways to practice">
+          <button type="button" class="mode-card" id="openDictation"><span>LISTEN &amp; WRITE</span><strong>Dictation</strong><small>Hear it, fill the gap, say it aloud.</small></button>
+          <button type="button" class="mode-card" id="openScene"><span>ORIGINAL JAPANESE SCENE</span><strong>A quiet morning</strong><small>Short story. Everyday phrases.</small></button>
+          <button type="button" class="mode-card" id="openReview"><span>YOUR NEXT STEP</span><strong>Review</strong><small>Give challenging phrases another look.</small></button>
+        </section>
         <div id="path"></div>
+        <div class="learn-more"><button type="button" class="button button--ghost" id="moreBtn" aria-expanded="false">Today’s practice &amp; modes</button></div>
       </section>
 
       <!-- ============ WORDS VIEW ============ -->
@@ -79,6 +81,7 @@
           <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
           <input id="wordSearch" type="search" placeholder="Search English or your language…" autocomplete="off">
         </label>
+        <button type="button" class="pronunciation-toggle" id="wordPronounceToggle" hidden></button>
         <p class="selection-note" id="wordCount"></p>
         <div class="word-grid" id="wordGrid"></div>
         <div class="empty-state" id="wordEmpty" hidden>
@@ -115,10 +118,10 @@
           </article>
 
           <article class="glass panel">
-            <p class="section-kicker">Daily goal</p>
-            <h3 class="panel-big">How much today?</h3>
-            <p class="panel-note">Earn XP in lessons to reach your goal. 10 XP for every correct answer.</p>
-            <div class="goal-choice" role="group" aria-label="Choose daily goal">
+            <p class="section-kicker">Optional XP target</p>
+            <h3 class="panel-big">At your own pace.</h3>
+            <p class="panel-note">Your daily lesson counts even if you do not reach this optional XP target.</p>
+            <div class="goal-choice" role="group" aria-label="Choose optional daily XP target">
               <button type="button" data-goal="20">20 XP</button>
               <button type="button" data-goal="50">50 XP</button>
               <button type="button" data-goal="100">100 XP</button>
@@ -129,7 +132,7 @@
             <p class="section-kicker">Overview</p>
             <div class="stat-list">
               <div><span>Total XP</span><strong id="ovXp">0</strong></div>
-              <div><span>Lessons in this language</span><strong id="ovLessons">0 / 15</strong></div>
+              <div><span>Vocabulary lessons in this language</span><strong id="ovLessons">0 / 15</strong></div>
               <div><span>Words studied</span><strong id="ovWords">0</strong></div>
               <div><span>Answer accuracy</span><strong id="ovAccuracy">—</strong></div>
               <div><span>Best streak</span><strong id="ovBestStreak">0 days</strong></div>
@@ -166,6 +169,7 @@
         <p class="question-kind">FIRST, GET TO KNOW THE WORDS</p>
         <h2 class="intro-title">A few words before we begin<span class="red-period">.</span></h2>
         <p class="intro-copy">Listen, read the meaning, and take your time. Then try the short practice.</p>
+        <button type="button" class="pronunciation-toggle" id="introPronounceToggle" hidden></button>
         <div id="introWords" class="intro-words"></div>
         <button type="button" id="introStart" class="button button--primary intro-start">Start practice</button>
       </div>
@@ -199,8 +203,8 @@
       </div>
 
       <div class="lesson-footer" id="lessonFooter">
-        <button class="button button--primary lesson-check" id="checkBtn" type="button" disabled>Check</button>
-        <div class="feedback" id="feedback" hidden>
+        <button class="button button--primary lesson-check" id="checkBtn" type="button" disabled>Check answer</button>
+        <div class="feedback" id="feedback" role="status" aria-live="polite" hidden>
           <div>
             <strong id="feedbackTitle"></strong>
             <p id="feedbackText"></p>
@@ -228,6 +232,16 @@
   </nav>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <link rel="stylesheet" href="noirtalk-shadow.css">
+  <link rel="stylesheet" href="noirtalk-dictation.css">
+  <link rel="stylesheet" href="noirtalk-scene.css">
+  <link rel="stylesheet" href="noirtalk-review.css">
+  <script src="noirtalk-rhythm.js"></script>
+  <script src="noirtalk-shadow.js"></script>
+  <script src="noirtalk-dictation.js"></script>
+  <script src="noirtalk-scene.js"></script>
+  <script src="noirtalk-review.js"></script>
+  <script src="pronunciation.js"></script>
   <script src="courses-frja.js"></script>
   <script src="courses-koarzh.js"></script>
   <script src="app.js"></script>

@@ -183,6 +183,11 @@ function todayKey(offsetDays = 0) {
 function defaultState() {
   return {
     course: 'es',
+    showPronunciation: true,
+    startedAt: todayKey(),
+    spokenSeconds: 0,
+    recallCount: 0,
+    shadowDays: {},
     xp: 0,
     stars: {},          // lessonId -> 1..3
     attempts: {},       // lessonId -> { correct, total }
@@ -201,6 +206,7 @@ function loadState() {
   } catch { return defaultState(); }
 }
 let state = loadState();
+if (!state.startedAt) state.startedAt = todayKey();
 setCourse(state.course);
 function saveState() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch { /* private mode */ }
@@ -217,10 +223,11 @@ function levelFor(xp) {
   return { idx, level: idx + 1, rank: cur.rank, next, pct, into: xp - cur.xp, needed: next ? next.xp - xp : 0 };
 }
 function currentStreak() {
-  let streak = 0;
-  let offset = state.activeDays[todayKey(0)] ? 0 : 1;
-  while (state.activeDays[todayKey(-offset)]) { streak++; offset++; }
-  return streak;
+  return window.NoirRhythm.currentStreak(state.activeDays, todayKey());
+}
+function trainingForToday() {
+  return window.NoirRhythm.trainingToday(ALL_LESSONS, state.activeDays, state.startedAt, todayKey())
+    || ALL_LESSONS.find((l) => l.id === firstUnfinishedLessonId()) || ALL_LESSONS[0];
 }
 function earnedToday() { return state.dailyXp[todayKey(0)] || 0; }
 function firstUnfinishedLessonId() {
@@ -280,23 +287,15 @@ function renderStats() {
   $('#heroLanguage').textContent = currentCourse.name;
   $('#statStreak').textContent = currentStreak();
   $('#statXp').textContent = state.xp;
-  $('#statGoal').textContent = `${Math.min(earnedToday(), state.dailyGoal)}/${state.dailyGoal}`;
-  const lv = levelFor(state.xp);
-  $('#todayLevel').textContent = `Level ${lv.level}`;
-  $('#todayRank').textContent = lv.rank;
-  $('#todayStreak').textContent = `${currentStreak()} day${currentStreak() === 1 ? '' : 's'}`;
-  const done = ALL_LESSONS.filter((l) => state.stars[l.id]).length;
-  $('#todayLessons').textContent = `${done}/${TOTAL_LESSONS}`;
-  const pct = Math.min(100, Math.round((earnedToday() / state.dailyGoal) * 100));
-  $('#goalBar').style.width = `${pct}%`;
-  $('#goalTrack').setAttribute('aria-valuenow', pct);
-  $('#goalTextBig').textContent = `${earnedToday()} XP`;
-  $('#goalTextSmall').textContent = earnedToday() >= state.dailyGoal
-    ? `of ${state.dailyGoal} XP today — goal reached. Well done.`
-    : `of ${state.dailyGoal} XP today — finish a lesson to keep going.`;
-  const nextId = firstUnfinishedLessonId();
-  const next = ALL_LESSONS.find((l) => l.id === nextId);
-  $('#continueBtn').textContent = done === 0 ? 'Start your first lesson' : `Continue: ${next.title}`;
+  $('#statGoal').textContent = state.activeDays[todayKey()] ? '1/1' : '0/1';
+  $('#spokenMinutes').textContent = Math.round((state.spokenSeconds || 0) / 60 * 10) / 10;
+  $('#recalledSentences').textContent = state.recallCount || 0;
+  $('#learnedDays').textContent = window.NoirRhythm.totalDays(state.activeDays);
+  $('#dailyMessage').textContent = state.activeDays[todayKey()]
+    ? 'Your short session is complete today. Return whenever you like.'
+    : 'One short session is enough for today.';
+  $('#continueBtn').textContent = state.activeDays[todayKey()] ? 'Practice today’s shadow again' : 'Start today’s shadow';
+  $('#path').hidden = false;
 }
 function pulsePill(id) {
   const el = $(id);
@@ -324,29 +323,44 @@ function renderPath() {
         <span class="unit-goal">${doneCount}/${unit.lessons.length} lessons</span>
       </div>
       <p class="unit-desc">${unit.desc}</p>
-      <div class="path-row"></div>`;
-    const row = section.querySelector('.path-row');
+      <div class="path-trail"></div>`;
+    const trail = section.querySelector('.path-trail');
     unit.lessons.forEach((lesson, i) => {
       const stars = state.stars[lesson.id] || 0;
       const isNext = lesson.id === nextId && !stars;
+      const done = stars > 0;
+      const row = document.createElement('div');
+      row.className = 'trail-row';
+      row.style.setProperty('--off', [0, 44, 62, 34, -10, -48, -34, 0][i % 8] + 'px');
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = `lesson-node${isNext ? ' is-current' : ''}`;
+      btn.className = `trail-node${isNext ? ' is-current' : ''}${done ? ' is-done' : ''}`;
+      btn.setAttribute('aria-label', `Lesson ${i + 1}: ${lesson.title}${isNext ? ' (up next)' : done ? ' (completed)' : ''}`);
       btn.innerHTML = `
-        ${isNext ? '<span class="node-state is-next">Up next</span>' : stars ? '<span class="node-state">Done</span>' : ''}
-        <span class="node-index">Lesson ${i + 1}</span>
-        <span class="node-title">${lesson.title}</span>
-        <span class="node-sub">${lesson.sub}</span>
+        ${isNext ? '<span class="node-state is-next">Start here</span>' : ''}
+        <span class="node-disc">${done ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>' : `<span>${i + 1}</span>`}</span>
+        <span class="node-caption"><strong>${lesson.title}</strong><span>${lesson.sub}</span></span>
         <span class="node-stars">${starsHtml(stars)}</span>`;
       btn.addEventListener('click', () => startLesson(lesson.id));
       row.appendChild(btn);
+      trail.appendChild(row);
     });
     wrap.appendChild(section);
   });
 }
-
 /* ---------- Rendering: words ---------- */
+function pronunciationFor(text) {
+  return globalThis.NOIR_PRONUNCIATION?.[currentCourse.code]?.[text] || '';
+}
+function configurePronunciationToggle(id, rerender) {
+  const button = $(id);
+  button.hidden = !['ja', 'zh'].includes(currentCourse.code);
+  button.textContent = `${state.showPronunciation ? 'Hide' : 'Show'} ${currentCourse.code === 'ja' ? 'romaji' : 'pinyin'}`;
+  button.setAttribute('aria-pressed', String(!!state.showPronunciation));
+  button.onclick = () => { state.showPronunciation = !state.showPronunciation; saveState(); rerender(); };
+}
 function renderWords(filter = '') {
+  configurePronunciationToggle('#wordPronounceToggle', () => renderWords($('#wordSearch').value));
   const q = filter.trim().toLowerCase();
   const learned = new Set(Object.keys(state.stars));
   const list = ALL_WORDS.filter((w) => !q || w.es.toLowerCase().includes(q) || w.en.toLowerCase().includes(q));
@@ -368,6 +382,8 @@ function renderWords(filter = '') {
       <span class="word-en">${w.en}</span>
       <span class="word-unit">${w.unit}</span>
       ${isLearned ? '<span class="word-learned"><i></i>Studied</span>' : ''}`;
+    const reading = pronunciationFor(w.es);
+    if (reading && state.showPronunciation) { const helper = document.createElement('span'); helper.className = 'reading-hint'; helper.textContent = reading; card.querySelector('.word-en').before(helper); }
     card.querySelector('.word-es').setAttribute('dir', 'auto');
     card.querySelector('.word-es').setAttribute('lang', currentCourse.code);
     card.querySelector('.speaker-button').addEventListener('click', () => speak(w.es));
@@ -386,8 +402,8 @@ function renderProgress() {
   const streak = currentStreak();
   $('#streakBig').textContent = streak;
   $('#streakNote').textContent = streak > 0
-    ? (state.activeDays[todayKey(0)] ? 'Lesson finished today — streak protected.' : 'Finish a lesson today to keep your streak.')
-    : 'Finish a lesson today to start your streak.';
+    ? (state.activeDays[todayKey(0)] ? 'A session today counts. Two rest days per week are included.' : 'A short session counts. Two rest days per week are included.')
+    : 'Finish a lesson today to start your streak. Two rest days per week are included.';
   const week = $('#weekRow');
   week.innerHTML = '';
   for (let i = 6; i >= 0; i--) {
@@ -401,6 +417,7 @@ function renderProgress() {
   }
   $$('.goal-choice button').forEach((b) => {
     b.classList.toggle('is-active', Number(b.dataset.goal) === state.dailyGoal);
+    b.setAttribute('aria-pressed', String(Number(b.dataset.goal) === state.dailyGoal));
   });
   $('#ovXp').textContent = state.xp;
   $('#ovLessons').textContent = `${ALL_LESSONS.filter((l) => state.stars[l.id]).length} / ${TOTAL_LESSONS}`;
@@ -422,6 +439,7 @@ function showView(name) {
   });
   $('#lessonView').hidden = true;
   $('#mainView').hidden = false;
+  document.body.dataset.viewName = name;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (name === 'words') renderWords($('#wordSearch').value);
   if (name === 'progress') renderProgress();
@@ -463,6 +481,8 @@ function startLesson(lessonId) {
   };
   $('#mainView').hidden = true;
   $('#lessonView').hidden = false;
+  document.body.classList.add('is-in-lesson');
+  document.documentElement.classList.add('is-in-lesson');
   window.scrollTo({ top: 0 });
   renderLessonIntro();
 }
@@ -476,6 +496,7 @@ function renderLessonIntro() {
   $('#lessonFooter').hidden = true;
   $('#lessonComplete').hidden = true;
   $('#lessonIntro').hidden = false;
+  configurePronunciationToggle('#introPronounceToggle', renderLessonIntro);
   const list = $('#introWords');
   list.innerHTML = '';
   lesson.data.words.forEach(([phrase, translation]) => {
@@ -487,7 +508,10 @@ function renderLessonIntro() {
     original.setAttribute('dir', 'auto');
     const meaning = document.createElement('span');
     meaning.textContent = translation;
-    text.append(original, meaning);
+    text.append(original);
+    const reading = pronunciationFor(phrase);
+    if (reading && state.showPronunciation) { const helper = document.createElement('span'); helper.className = 'reading-hint'; helper.textContent = reading; text.append(helper); }
+    text.append(meaning);
     const button = document.createElement('button');
     button.type = 'button';
     button.className = 'speaker-button';
@@ -536,14 +560,16 @@ function renderQuestion() {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'choice';
+      btn.setAttribute('aria-pressed', 'false');
       btn.innerHTML = `<span class="choice-key">${i + 1}</span><span></span>`;
       btn.lastChild.textContent = c;
       btn.lastChild.setAttribute('dir', 'auto');
       btn.addEventListener('click', () => {
         if (lesson.answered) return;
         lesson.selected = c;
-        list.querySelectorAll('.choice').forEach((el) => el.classList.remove('is-selected'));
+        list.querySelectorAll('.choice').forEach((el) => { el.classList.remove('is-selected'); el.setAttribute('aria-pressed', 'false'); });
         btn.classList.add('is-selected');
+        btn.setAttribute('aria-pressed', 'true');
         check.disabled = false;
       });
       list.appendChild(btn);
@@ -624,6 +650,10 @@ function checkAnswer() {
   } else {
     const guess = lesson.built.map((t) => t.word).join(' ');
     ok = guess === q.answerText;
+  }
+  if (!ok && window.NoirReview) {
+    const meaning = q.kind === 'build' ? q.prompt : (q.promptLang === 'es' ? q.answer : q.prompt);
+    window.NoirReview.recordMistake({ course: currentCourse, phrase: q.speakText, meaning });
   }
   if (ok) {
     lesson.correct++;
@@ -707,13 +737,46 @@ function leaveLesson() {
   lesson = null;
   $('#lessonView').hidden = true;
   $('#mainView').hidden = false;
+  document.body.classList.remove('is-in-lesson');
+  document.documentElement.classList.remove('is-in-lesson');
   renderStats();
   renderPath();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 /* ---------- Events ---------- */
-$('#continueBtn').addEventListener('click', () => startLesson(firstUnfinishedLessonId()));
+function finishDailySession(xp) {
+  const tk = todayKey();
+  state.activeDays[tk] = true;
+  state.bestStreak = Math.max(state.bestStreak, currentStreak());
+  state.lastDay = tk;
+  if (xp) { state.xp += xp; state.dailyXp[tk] = (state.dailyXp[tk] || 0) + xp; }
+  saveState();
+  renderStats();
+  renderProgress();
+}
+function todayPhrases() {
+  return trainingForToday().words.slice(0, 5).map(([es,en]) => ({ es,en }));
+}
+$('#continueBtn').addEventListener('click', () => {
+  window.NoirShadow.open({ course: currentCourse, phrases: todayPhrases(), onComplete: (result) => {
+    state.spokenSeconds += Math.max(0, Number(result.secondsSpoken) || 0);
+    state.recallCount += Math.max(0, Number(result.recallCount) || 0);
+    const tk = todayKey();
+    const xp = state.shadowDays[tk] ? 0 : 30;
+    state.shadowDays[tk] = true;
+    finishDailySession(xp);
+  }});
+});
+$('#openDictation').addEventListener('click', () => {
+  window.NoirDictation.open({ course: currentCourse, phrases: todayPhrases(),
+    onMistake: (data) => window.NoirReview.recordMistake(data),
+    onComplete: (result) => finishDailySession(Math.max(0, Number(result.correct) || 0) * 10)
+  });
+});
+$('#moreBtn').addEventListener('click', (e) => { const open = document.body.classList.toggle('show-practice'); e.currentTarget.setAttribute('aria-expanded', String(open)); e.currentTarget.textContent = open ? 'Hide today’s practice' : 'Today’s practice & modes'; });
+$('#openScene').addEventListener('click', () => window.NoirScene.open());
+$('#openReview').addEventListener('click', () => window.NoirReview.open({ course: currentCourse }));
 $('#introStart').addEventListener('click', renderQuestion);
 $('#checkBtn').addEventListener('click', checkAnswer);
 $('#feedbackNext').addEventListener('click', nextQuestion);
@@ -726,7 +789,7 @@ $$('.goal-choice button').forEach((b) => {
     saveState();
     renderStats();
     renderProgress();
-    toast(`Daily goal set to ${state.dailyGoal} XP.`);
+    toast(`Optional XP target set to ${state.dailyGoal} XP.`);
   });
 });
 $('#resetBtn').addEventListener('click', () => {
@@ -765,6 +828,7 @@ languageSelect.addEventListener('change', (event) => {
 });
 
 /* ---------- Init ---------- */
+saveState();
 renderStats();
 renderPath();
 renderWords();

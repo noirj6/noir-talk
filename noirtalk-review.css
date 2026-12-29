@@ -1,0 +1,58 @@
+:root {
+  --noir-black: #0b0b0d;
+  --noir-panel: #151519;
+  --noir-panel-2: #1d1d23;
+  --noir-line: #35353d;
+  --noir-crimson: #c92f4b;
+  --noir-crimson-soft: #f06a7d;
+  --noir-text: #f4f1f0;
+  --noir-muted: #b8b1b1;
+  --noir-focus: #ffd6dc;
+}
+
+.noir-review,
+.noir-review__storage-error {
+  color: var(--noir-text);
+  background: var(--noir-black);
+  font: 16px/1.5 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+.noir-review {
+  width: min(48rem, calc(100% - 2rem));
+  max-height: min(90vh, 60rem);
+  padding: 1.5rem;
+  border: 1px solid var(--noir-line);
+  border-top: 3px solid var(--noir-crimson);
+  border-radius: 0.75rem;
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 55%);
+}
+
+.noir-review::backdrop { background: rgb(0 0 0 / 78%); }
+.noir-review h2 { margin: 0 4rem 0.25rem 0; font-size: clamp(1.25rem, 3vw, 1.75rem); letter-spacing: 0.02em; }
+.noir-review__close { position: absolute; inset: 1rem 1rem auto auto; }
+.noir-review__summary { color: var(--noir-muted); margin: 0 0 1rem; }
+.noir-review__card { position: relative; display: grid; gap: 0.7rem; padding: 1rem; margin: 0 0 1rem; background: var(--noir-panel); border: 1px solid var(--noir-line); border-radius: 0.55rem; }
+.noir-review__meta { display: flex; justify-content: space-between; gap: 1rem; color: var(--noir-muted); font-size: 0.85rem; }
+.noir-review__meta .is-due { color: var(--noir-crimson-soft); font-weight: 700; }
+.noir-review__phrase { margin: 0; font-size: clamp(1.15rem, 3vw, 1.4rem); font-weight: 650; overflow-wrap: anywhere; }
+.noir-review__meaning { margin: 0; padding: 0.75rem; background: var(--noir-panel-2); border-left: 3px solid var(--noir-crimson); overflow-wrap: anywhere; }
+.noir-review__recall, .noir-review__empty { color: var(--noir-muted); margin: 0; }
+.noir-review__assessment { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.noir-review button { min-height: 2.75rem; padding: 0.55rem 0.85rem; color: var(--noir-text); background: transparent; border: 1px solid var(--noir-line); border-radius: 0.35rem; font: inherit; cursor: pointer; }
+.noir-review button:hover { border-color: var(--noir-crimson-soft); }
+.noir-review button:focus-visible { outline: 3px solid var(--noir-focus); outline-offset: 2px; }
+.noir-review__reveal, .noir-review__remembered { color: #fff !important; background: var(--noir-crimson) !important; border-color: var(--noir-crimson) !important; }
+.noir-review__audio { justify-self: start; }
+.noir-review__remove { justify-self: start; color: var(--noir-muted) !important; border-color: transparent !important; padding-inline: 0.25rem !important; min-height: 2.25rem !important; font-size: 0.9rem !important; }
+.noir-review__storage-error { position: fixed; z-index: 10000; inset: auto 1rem 1rem; max-width: 36rem; margin: 0 auto; padding: 0.8rem 1rem; border: 1px solid var(--noir-crimson); border-radius: 0.45rem; }
+
+@media (max-width: 38rem) {
+  .noir-review { width: calc(100% - 1rem); padding: 1rem; }
+  .noir-review__meta { flex-direction: column; gap: 0.2rem; }
+  .noir-review__assessment { flex-direction: column; }
+  .noir-review__assessment button { width: 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+}
