@@ -505,3 +505,13 @@ body.is-onboarding { overflow: hidden; }
 @media (prefers-reduced-motion: reduce) {
   .onboard-progress span, .onboard-signin, .onboard-option { transition: none; }
 }
+
+/* Password field: Show button sits inside the field (right side) */
+.password-wrap { position: relative; }
+.password-wrap .onboard-input { padding-right: 76px; }
+.password-toggle { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-height: 42px; padding: 8px 14px; border-radius: 12px; border: 1px solid var(--line-soft); background: rgba(255,255,255,.06); color: var(--white); font-size: 13px; font-weight: 700; cursor: pointer; }
+.password-toggle:hover { border-color: rgba(185,14,46,.6); }
+.password-toggle[aria-pressed="true"] { border-color: rgba(220,40,70,.9); background: linear-gradient(145deg, rgba(185,14,46,.28), rgba(55,4,14,.18)); }
+
+/* First miss: practice phrase stays hidden until correct/retry reveal */
+.is-hidden-phrase { visibility: hidden; }

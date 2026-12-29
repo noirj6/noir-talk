@@ -8,7 +8,7 @@ const ACCOUNTS_KEY = 'noir-talk-accounts-v1';
 const SESSION_KEY = 'noir-talk-session-v1';
 const XP_PER_CORRECT = 10;
 const LEVELS = [
-  { xp: 0, rank: 'Newcomer' },
+  { xp: 0, rank: 'Starter' },
   { xp: 200, rank: 'Word Hunter' },
   { xp: 500, rank: 'Phrase Walker' },
   { xp: 900, rank: 'Sentence Builder' },
@@ -1453,6 +1453,7 @@ function onboardFinish() {
   if (root) root.hidden = true;
   document.body.classList.remove('is-onboarding');
   showView('learn');
+  toast(`Your first ${currentCourse.name} lesson is unlocked.`);
 }
 function onboardPick(container, onPick) {
   if (!container) return;
