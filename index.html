@@ -20,16 +20,27 @@
       <div class="onboard-step" data-step="account">
         <p class="onboard-eyebrow">House two · The NOIR family</p>
         <h1>Learn a language,<br><em>step by step.</em></h1>
-        <p class="onboard-copy">Create your free account to save your progress on this device.</p>
-        <form id="emailForm" novalidate>
-          <label class="onboard-label" for="onboardEmail">Email address</label>
-          <input class="onboard-input" id="onboardEmail" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <p class="onboard-copy">Choose a demo sign-in. Your progress is saved only in this browser.</p>
+        <div class="onboard-signin-options" role="radiogroup" aria-label="How do you want to sign in?">
+          <button type="button" class="onboard-signin is-selected" data-method="apple" role="radio" aria-checked="true"><span class="onboard-signin-icon" aria-hidden="true">A</span><span class="onboard-signin-text"><strong>Apple / iCloud</strong><small>Demo with an iCloud email</small></span></button>
+          <button type="button" class="onboard-signin" data-method="google" role="radio" aria-checked="false"><span class="onboard-signin-icon" aria-hidden="true">G</span><span class="onboard-signin-text"><strong>Google / Email</strong><small>Demo with an email address</small></span></button>
+        </div>
+        <div id="appleBlock">
+          <label class="onboard-label" for="onboardApple">Apple ID / iCloud email</label>
+          <input class="onboard-input" id="onboardApple" type="email" autocomplete="email" inputmode="email" placeholder="you@icloud.com">
+          <p class="onboard-error" id="appleError" role="alert" hidden>Please enter a valid email address.</p>
+        </div>
+        <div id="googleBlock" hidden>
+          <label class="onboard-label" for="onboardEmail">Google email address</label>
+          <input class="onboard-input" id="onboardEmail" type="email" autocomplete="email" inputmode="email" placeholder="you@example.com">
           <p class="onboard-error" id="emailError" role="alert" hidden>Please enter a valid email address.</p>
-          <button class="button button--primary onboard-cta" id="emailContinue" type="submit">Continue with email</button>
-        </form>
-        <div class="onboard-or" aria-hidden="true"><span>or</span></div>
-        <button class="button button--ghost onboard-cta" id="appleContinue" type="button">Continue with Apple</button>
-        <p class="onboard-fine">Demo sign-in: no password is asked and nothing leaves this device.</p>
+        </div>
+        <label class="onboard-label onboard-password-label" for="onboardPassword">Demo password</label>
+        <input class="onboard-input" id="onboardPassword" type="password" autocomplete="off" placeholder="Make up a demo password" aria-describedby="passwordNote">
+        <p class="onboard-safety" id="passwordNote">Demo only: make up a password. Never enter your real Apple or Google password here.</p>
+        <p class="onboard-error" id="passwordError" role="alert" hidden>Please enter a made-up demo password.</p>
+        <button class="button button--primary onboard-cta" id="onboardContinue" type="button">Continue</button>
+        <p class="onboard-fine">No real account is connected. Your demo password is not sent or saved. Your email and progress stay in this browser.</p>
       </div>
 
       <div class="onboard-step" data-step="why" hidden>

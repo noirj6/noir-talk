@@ -1203,12 +1203,10 @@ renderPath();
 renderWords();
 renderProgress();
 
-/* ---------- First-visit onboarding (demo sign-in, stored on this device) ----------
-   GitHub Pages has no server, so there is no real account behind it: the same
-   flow as a learning app (sign in → why → where heard → language), but the
-   profile and all progress stay in this browser. No password is ever asked. */
+/* First-visit demo: no account authentication. The locally entered demo
+   password is never saved or sent and is cleared before the next step. */
 const ONBOARD_STEPS = ['account', 'why', 'heard', 'language', 'done'];
-let onboardDraft = { method: null, email: '', why: null, heard: null, course: null };
+let onboardDraft = { method: 'apple', email: '', why: null, heard: null, course: null };
 function onboardShow(step) {
   ONBOARD_STEPS.forEach((s) => {
     const el = document.querySelector(`#onboarding .onboard-step[data-step="${s}"]`);
@@ -1275,25 +1273,49 @@ function initOnboarding() {
       langWrap.appendChild(b);
     });
   }
-  $('#emailForm')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    const input = $('#onboardEmail');
-    const err = $('#emailError');
+  const validEmail = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v || '');
+  const setMethod = (method) => {
+    onboardDraft.method = method;
+    document.querySelectorAll('.onboard-signin').forEach((b) => {
+      const active = b.dataset.method === method;
+      b.classList.toggle('is-selected', active);
+      b.setAttribute('aria-checked', String(active));
+    });
+    const appleBlock = $('#appleBlock');
+    const googleBlock = $('#googleBlock');
+    if (appleBlock) appleBlock.hidden = method !== 'apple';
+    if (googleBlock) googleBlock.hidden = method !== 'google';
+  };
+  document.querySelectorAll('.onboard-signin').forEach((btn) => {
+    btn.addEventListener('click', () => setMethod(btn.dataset.method));
+  });
+  setMethod('apple');
+  const continueDemo = () => {
+    const apple = onboardDraft.method === 'apple';
+    const input = $(apple ? '#onboardApple' : '#onboardEmail');
+    const err = $(apple ? '#appleError' : '#emailError');
     const value = (input?.value || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
+    if (!validEmail(value)) {
       if (err) err.hidden = false;
       input?.focus();
       return;
     }
     if (err) err.hidden = true;
-    onboardDraft.method = 'email';
+    const password = $('#onboardPassword');
+    const passwordError = $('#passwordError');
+    if (!password?.value.trim()) {
+      if (passwordError) passwordError.hidden = false;
+      password?.focus();
+      return;
+    }
+    if (passwordError) passwordError.hidden = true;
     onboardDraft.email = value;
+    password.value = '';
     onboardShow('why');
-  });
-  $('#appleContinue')?.addEventListener('click', () => {
-    onboardDraft.method = 'apple';
-    onboardDraft.email = '';
-    onboardShow('why');
+  };
+  $('#onboardContinue')?.addEventListener('click', continueDemo);
+  $('#onboardPassword')?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') continueDemo();
   });
   onboardPick(document.querySelector('#onboarding .onboard-step[data-step="why"] .onboard-options'), (v) => {
     onboardDraft.why = v;

@@ -435,11 +435,21 @@ body.is-onboarding { overflow: hidden; }
 .onboard-language { justify-content: space-between; }
 .onboard-lang-native { color: var(--muted); font-size: 14px; font-weight: 500; }
 .onboard-check { width: 72px; height: 72px; margin: 4px auto 16px; border-radius: 50%; display: grid; place-items: center; font-size: 34px; font-weight: 800; color: var(--white); border: 1px solid rgba(220, 40, 70, .8); background: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, .2), rgba(255, 255, 255, .02) 55%), linear-gradient(160deg, rgba(185, 14, 46, .9), rgba(77, 6, 20, .95)); box-shadow: 0 0 0 8px rgba(185, 14, 46, .14); }
+.onboard-signin-options { display: flex; flex-direction: column; gap: 10px; margin: 4px 0 18px; }
+.onboard-signin { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 60px; padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .03); color: var(--white); text-align: left; cursor: pointer; transition: border-color .18s ease, background .18s ease; }
+.onboard-signin:hover { border-color: rgba(185, 14, 46, .5); }
+.onboard-signin.is-selected { border-color: rgba(220, 40, 70, .9); background: linear-gradient(145deg, rgba(185, 14, 46, .28), rgba(55, 4, 14, .18)); }
+.onboard-signin-icon { flex: 0 0 40px; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line-soft); background: rgba(255, 255, 255, .05); font-size: 20px; font-weight: 800; }
+.onboard-signin-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.onboard-signin-text strong { font-size: 15px; font-weight: 700; }
+.onboard-signin-text small { font-size: 12px; color: var(--muted); font-weight: 500; }
+.onboard-password-label { margin-top: 16px; }
+.onboard-safety { margin: 9px 2px 0; color: #ffc4cd; font-size: 12px; line-height: 1.45; }
 /* Locked lessons on the path */
 .trail-node.is-locked { cursor: not-allowed; }
 .trail-node.is-locked .node-disc { opacity: .55; filter: grayscale(.35); }
 .trail-node.is-locked .node-disc svg { width: 30px; height: 30px; }
 .trail-node.is-locked .node-caption strong { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) {
-  .onboard-progress span { transition: none; }
+  .onboard-progress span, .onboard-signin, .onboard-option { transition: none; }
 }
